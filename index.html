@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PropDirect | Buy, Rent & Sell Properties Directly</title>
+    
+    <!-- Hide the Tailwind CDN console notice (page behaviour is unchanged) -->
+    <script>
+        (function(){
+            var w = console.warn;
+            console.warn = function(){
+                var m = arguments[0];
+                if (typeof m === 'string' && m.indexOf('cdn.tailwindcss.com should not be used in production') > -1) return;
+                return w.apply(console, arguments);
+            };
+        })();
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#0056b3', // PropDirect primary blue
+                            600: '#004494',
+                            700: '#003375',
+                            accent: '#e65100', // PropDirect accent orange
+                            accentHover: '#cc4400'
+                        },
+                        navy: {
+                            800: '#0b1329',
+                            900: '#060b18',
+                            950: '#03060d'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Syne"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 86, 179, 0.4); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(230, 81, 0, 0.7); }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+        .blur-lock {
+            filter: blur(5px);
+            user-select: none;
+            pointer-events: none;
+        }
+        .badge-verified {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        }
+        .hero-gradient { background: radial-gradient(circle at 85% 15%, rgba(0,86,179,.42), transparent 32%), linear-gradient(135deg,#07152d,#102d52 60%,#07152d); }
+        .property-card { transition: transform .2s ease, box-shadow .2s ease; }
+        .property-card:hover { transform: translateY(-3px); }
+        .badge-exclusive {
+            background: linear-gradient(135deg, #e65100 0%, #b33600 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-300">
+
+    <!-- Top Announcement & Micro Utility Bar -->
+    <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 sm:px-6 lg:px-12 xl:px-16 border-b border-slate-800">
+        <div class="max-w-[1920px] mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="bg-brand-accent text-white px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">PropDirect Property Portal</span>
+                <span class="hidden sm:inline text-slate-400">Zero Brokerage &bull; Direct Verified Owners &bull; Instant Site Visits</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleDarkMode()" class="hover:text-amber-400 transition-colors flex items-center gap-1.5 font-medium">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i> <span id="themeText">Dark Theme</span>
+                </button>
+                <span>|</span>
+                <span id="demoUserIndicator" class="font-semibold text-brand-accent"><i class="fa-regular fa-circle-user mr-1"></i>Guest</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo & City Selector -->
+                <div class="flex items-center gap-6">
+                    <a href="#/" class="flex items-center gap-2 group">
+                        <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-bold shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-house-flag text-lg"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-2xl tracking-tight text-slate-900 dark:text-white">
+                            Prop<span class="text-brand-accent">Direct</span>
+                        </span>
+                    </a>
+
+                    <!-- City Selection Quick Dropdown -->
+                    <div class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-navy-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                        <i class="fa-solid fa-location-dot text-brand-accent"></i>
+                        <select id="headerCitySelect" onchange="setHeaderCity(this.value)" class="bg-transparent text-slate-800 dark:text-slate-200 border-0 focus:outline-none cursor-pointer">
+                            <option value="All Cities">All Metro Cities</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Delhi-NCR">Delhi-NCR</option>
+                            <option value="Bengaluru">Bengaluru</option>
+                            <option value="Pune">Pune</option>
+                            <option value="Ahmedabad">Ahmedabad</option><option value="Gurugram">Gurugram</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav Links -->
+                <nav class="hidden md:flex items-center gap-6 font-semibold text-xs uppercase tracking-wider">
+                    <a href="#/" class="nav-link py-1 hover:text-brand-500 transition-colors" data-route="home">Home</a>
+                    <a href="#/listings" class="nav-link py-1 hover:text-brand-500 transition-colors" data-route="listings">Buy Properties</a>
+                    <a href="#/projects" class="nav-link py-1 hover:text-brand-500 transition-colors" data-route="projects">New Projects</a>
+                    <a href="#/emi" class="nav-link py-1 hover:text-brand-500 transition-colors" data-route="emi">EMI Calculator</a>
+                    <a href="#/plans" class="nav-link py-1 hover:text-brand-500 transition-colors" data-route="plans">Owner Plans</a>
+                    <a href="#/dashboard" class="nav-link py-1 hover:text-brand-500 transition-colors" data-route="dashboard">My Workspace</a>
+                    <a href="#/admin" class="nav-link py-1 hover:text-brand-500 transition-colors text-slate-400" data-route="admin">Admin Portal</a>
+                </nav>
+
+                <!-- Action CTA & User Dropdown -->
+                <div class="hidden md:flex items-center gap-3 shrink-0">
+                    <button onclick="openPostPropertyModal()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-brand-accent hover:bg-brand-accentHover text-white shadow-md shadow-orange-600/20 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-plus-circle"></i> Post Free Property
+                    </button>
+                    <div id="authNavContainer" class="shrink-0"></div>
+                </div>
+
+                <!-- Mobile Menu Icon -->
+                <div class="flex items-center md:hidden gap-3">
+                    <button onclick="openPostPropertyModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-accent text-white">Post</button>
+                    <button onclick="toggleMobileMenu()" class="p-2 text-slate-700 dark:text-slate-200">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Drawer -->
+        <div id="mobileMenu" class="hidden md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 px-4 py-4 space-y-3">
+            <a href="#/" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800">Home</a>
+            <a href="#/listings" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800">Browse Properties</a>
+            <a href="#/projects" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800">New Projects</a>
+            <a href="#/emi" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800">EMI Calculator</a>
+            <a href="#/plans" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800">Owner Membership Plans</a>
+            <a href="#/dashboard" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800">My Workspace Dashboard</a>
+            <a href="#/admin" onclick="toggleMobileMenu()" class="block py-2 text-sm font-bold border-b border-slate-100 dark:border-slate-800 text-slate-400">Admin Console</a>
+            <div id="mobileAuthNavContainer" class="pt-2"></div>
+        </div>
+    </header>
+
+    <!-- App Content View Outlet -->
+    <main id="app" class="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 py-8"></main>
+
+    <!-- Toast Layer -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Compare Tray -->
+    <div id="compareTray" class="fixed bottom-0 inset-x-0 z-40 hidden"></div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer" class="fixed inset-0 z-50 hidden bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"></div>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 border-t border-slate-800 text-slate-400 text-xs mt-20">
+        <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold">
+                            <i class="fa-solid fa-house-flag"></i>
+                        </div>
+                        <span class="font-display font-bold text-xl text-white">Prop<span class="text-brand-accent">Direct</span></span>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed">
+                        India's direct real estate ecosystem connecting buyers, tenants, and owners with 0% brokerage fees.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">Popular Cities</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#/listings" onclick="setHeaderCity('Mumbai')" class="hover:text-white">Properties in Mumbai</a></li>
+                        <li><a href="#/listings" onclick="setHeaderCity('Delhi-NCR')" class="hover:text-white">Properties in Delhi-NCR</a></li>
+                        <li><a href="#/listings" onclick="setHeaderCity('Bengaluru')" class="hover:text-white">Properties in Bengaluru</a></li>
+                        <li><a href="#/listings" onclick="setHeaderCity('Pune')" class="hover:text-white">Properties in Pune</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">Services & Plans</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#/plans" class="hover:text-white">Basic Membership (₹499)</a></li>
+                        <li><a href="#/plans" class="hover:text-white">Premium Plan (₹1,499)</a></li>
+                        <li><a href="#/plans" class="hover:text-white">Elite Owner Pass (₹3,999)</a></li>
+                        <li><a href="#/dashboard" class="hover:text-white">Visit Booking Manager</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-extrabold text-white uppercase tracking-wider mb-3">Real Estate Updates</h4>
+                    <p class="mb-2">Get market updates & direct price alert drops.</p>
+                    <form onsubmit="subscribeAlerts(event)" class="flex gap-2">
+                        <input type="email" placeholder="Your email address" required class="bg-slate-800 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl w-full focus:outline-none">
+                        <button type="submit" class="bg-brand-accent hover:bg-brand-accentHover text-white px-4 py-2 rounded-xl font-bold">Join</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-800 text-center text-slate-500">
+                &copy; 2026 PropDirect India &bull; Direct Peer-to-Peer Real Estate Marketplace.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main Logic Script -->
+    <script>
+        const PLANS_DATA = [
+            { id: 'basic', name: 'Basic Pass', price: 499, days: 30, visits: 5, perks: ['Unlock 10 Owner Contacts', 'Schedule up to 5 Site Visits', 'Standard Email Support'] },
+            { id: 'premium', name: 'Premium Pass', price: 1499, days: 90, visits: 10, featured: true, perks: ['Unlock 20 Owner Contacts', 'Schedule 10 Site Visits', 'Priority Booking Slots', 'Instant Price Drop Alerts'] },
+            { id: 'elite', name: 'Elite VIP Pass', price: 3999, days: 365, visits: null, perks: ['Unlimited Owner Contacts', 'Unlimited Site Visits', 'Dedicated Relationship Manager', 'Free Legal Title Assist'] }
+        ];
+
+        const PROPERTIES_MOCK = [
+            { id: 1, title: 'Skyline Heights 3BHK Residency', purpose: 'Buy', type: 'Apartment', city: 'Ahmedabad', locality: 'Prahlad Nagar', address: 'B-104 Corporate Rd, Prahlad Nagar', price: 12500000, pricePerSqFt: 6756, bedrooms: 3, bathrooms: 3, area: 1850, hue: 210, status: 'Active', isVerified: true, isExclusive: true, reraApproved: true, constructionStatus: 'Ready to Move', amenities: ['Gym', 'Swimming Pool', 'Security', 'Power Backup', 'Clubhouse'], description: 'Luxury 3BHK apartment in prime location of Prahlad Nagar with dual road frontage and modular kitchen.', owner: { name: 'Rajesh Sharma', phone: '+91 98250 11223', email: 'rajesh.sharma@demo.com' } },
+            { id: 2, title: 'Grand Golf View Luxury Villa', purpose: 'Buy', type: 'Villa', city: 'Gurugram', locality: 'Golf Course Ext.', address: 'Villa 12, Golf Course Extension Sector 62', price: 68000000, pricePerSqFt: 10967, bedrooms: 5, bathrooms: 6, area: 6200, hue: 150, status: 'Active', isVerified: true, isExclusive: true, reraApproved: true, constructionStatus: 'Under Construction', amenities: ['Private Pool', 'Home Theatre', 'Garden', 'Smart Home', 'Power Backup'], description: 'Palatial 5BHK duplex villa featuring private lap pool, home theatre, private elevator, and smart security.', owner: { name: 'Farah Khan', phone: '+91 99100 44332', email: 'farah.khan@demo.com' } },
+            { id: 3, title: 'Garden Facing Independent House', purpose: 'Buy', type: 'House', city: 'Pune', locality: 'Aundh', address: 'Plot 44, Lane 4, Aundh Residential Sector', price: 21000000, pricePerSqFt: 7500, bedrooms: 4, bathrooms: 3, area: 2800, hue: 25, status: 'Active', isVerified: false, isExclusive: false, reraApproved: true, constructionStatus: 'Ready to Move', amenities: ['Terrace', 'Car Porch', 'Borewell', 'Solar Panels', 'Garden'], description: 'Standalone 4-bedroom bungalow with private terrace, mature fruit garden, solar power, and car garage.', owner: { name: 'Vikram Nair', phone: '+91 98900 88776', email: 'vikram.nair@demo.com' } },
+            { id: 4, title: 'Hiranandani Bay View Penthouse', purpose: 'Buy', type: 'Penthouse', city: 'Mumbai', locality: 'Powai', address: 'Tower 4, Hiranandani Gardens, Powai', price: 34500000, pricePerSqFt: 16428, bedrooms: 3, bathrooms: 4, area: 2100, hue: 195, status: 'Active', isVerified: true, isExclusive: true, reraApproved: true, constructionStatus: 'Ready to Move', amenities: ['Lake View', 'Swimming Pool', 'Gym', 'Concierge', 'Power Backup'], description: 'Exclusive top-floor Penthouse commanding views of Powai Lake with Italian marble flooring.', owner: { name: 'Meera Shah', phone: '+91 98200 33441', email: 'meera.shah@demo.com' } },
+            { id: 5, title: 'Whitefield Tech Park Office Floor', purpose: 'Commercial', type: 'Commercial', city: 'Bengaluru', locality: 'Whitefield', address: '5th Floor, ITPL Main Rd, Whitefield', price: 45000000, pricePerSqFt: 11250, bedrooms: 0, bathrooms: 4, area: 4000, hue: 265, status: 'Active', isVerified: true, isExclusive: false, reraApproved: true, constructionStatus: 'Ready to Move', amenities: ['Power Backup', 'Cafeteria', 'Conference Rooms', 'Basement Parking', 'Lift'], description: 'Fully fitted Grade-A commercial office space equipped with 80 workstations, 3 cabin rooms & server lab.', owner: { name: 'Arjun Rao', phone: '+91 98450 66778', email: 'arjun.rao@demo.com' } },
+            { id: 6, title: 'Compact 1BHK Starter Flat', purpose: 'Rent', type: 'Apartment', city: 'Hyderabad', locality: 'Kondapur', address: 'Block C, Kondapur Heights', price: 22000, pricePerSqFt: 34, bedrooms: 1, bathrooms: 1, area: 650, hue: 95, status: 'Active', isVerified: true, isExclusive: false, reraApproved: false, constructionStatus: 'Ready to Move', amenities: ['Park', 'Lift', 'Security', 'Power Backup'], description: 'Fully furnished 1BHK flat close to Gachibowli IT Hub. Includes AC, Smart TV, and fridge.', owner: { name: 'Sanjay Dutt', phone: '+91 97000 55443', email: 'sanjay.dutt@demo.com' } }
+        ];
+
+        function loadState() {
+            const stored = localStorage.getItem('propdirect_99acres_state_v4');
+            if (stored) {
+                try { return JSON.parse(stored); } catch(e){}
+            }
+            return {
+                user: 'Aarav Mehta',
+                userEmail: 'aarav.mehta@demo.com',
+                userPlan: null,
+                planExp: null,
+                selectedCity: 'All Cities',
+                searchMode: 'Buy',
+                saved: [1, 4],
+                appointments: [
+                    { id: 'PD-8821', pid: 1, date: '2026-11-20', time: '11:00 AM', visitors: 2, status: 'Confirmed', name: 'Aarav Mehta', mobile: '+91 98250 11223' }
+                ],
+                properties: PROPERTIES_MOCK,
+                plans: PLANS_DATA,
+                adminTab: 'Properties'
+            };
+        }
+
+        const State = loadState();
+
+        function saveState() {
+            localStorage.setItem('propdirect_99acres_state_v4', JSON.stringify(State));
+            updateAuthHeader();
+        }
+
+        function formatINR(val) {
+            if (val >= 10000000) return '₹' + (val / 10000000).toFixed(2) + ' Cr';
+            if (val >= 100000) return '₹' + (val / 100000).toFixed(1) + ' Lakh';
+            return '₹' + val.toLocaleString('en-IN');
+        }
+
+        function generateSvgArtwork(p) {
+            const h = p.hue || 200;
+            const bgLight = `hsl(${h}, 35%, 90%)`;
+            const accent = `hsl(${h}, 60%, 40%)`;
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" class="w-full h-full object-cover">
+                    <rect width="400" height="240" fill="${bgLight}"/>
+                    <circle cx="330" cy="45" r="22" fill="#f59e0b" opacity="0.8"/>
+                    <rect y="170" width="400" height="70" fill="hsl(${h}, 20%, 30%)"/>
+                    <rect x="90" y="65" width="220" height="105" fill="${accent}" rx="6"/>
+                    <polygon points="70,65 200,20 330,65" fill="hsl(${h}, 65%, 30%)"/>
+                    <rect x="175" y="115" width="50" height="55" fill="#ffffff" rx="2"/>
+                    <rect x="115" y="85" width="40" height="30" fill="#fef08a" rx="2"/>
+                    <rect x="245" y="85" width="40" height="30" fill="#fef08a" rx="2"/>
+                </svg>
+            `;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function toast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-2xl text-xs font-bold text-white transition-all transform translate-y-4 opacity-0 flex items-center gap-2 ${type === 'success' ? 'bg-emerald-600' : 'bg-slate-900 dark:bg-slate-800 border border-slate-700'}`;
+            el.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function closeModal() {
+            const m = document.getElementById('modalContainer');
+            m.classList.add('hidden');
+            m.innerHTML = '';
+        }
+
+        function openModal(html) {
+            const m = document.getElementById('modalContainer');
+            m.innerHTML = html;
+            m.classList.remove('hidden');
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('propdirect_theme', isDark ? 'dark' : 'light');
+            const text = document.getElementById('themeText');
+            const icon = document.getElementById('themeIcon');
+            if (text) text.textContent = isDark ? 'Light Theme' : 'Dark Theme';
+            if (icon) icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+
+        function setHeaderCity(city) {
+            State.selectedCity = city;
+            saveState();
+            toast(`Location set to: ${city}`);
+            renderRoute();
+        }
+
+        function updateAuthHeader() {
+            const c = document.getElementById('authNavContainer');
+            const mobC = document.getElementById('mobileAuthNavContainer');
+            const ind = document.getElementById('demoUserIndicator');
+
+            if (State.user) {
+                if (ind) ind.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i>${State.user}`;
+                if (c) c.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs">
+                        <a href="#/dashboard" class="font-bold whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 border border-slate-200 dark:border-slate-700">${State.user}</a>
+                        <button onclick="logout()" class="text-rose-500 font-bold px-2 py-1 whitespace-nowrap">Logout</button>
+                    </div>
+                `;
+                if (mobC) mobC.innerHTML = `<button onclick="logout()" class="w-full text-left py-2 text-rose-500 font-bold">Logout (${State.user})</button>`;
+            } else {
+                if (ind) ind.innerHTML = `<i class="fa-regular fa-user mr-1"></i>Guest Visitor`;
+                if (c) c.innerHTML = `<a href="#/login" class="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-brand-500 text-white dark:bg-slate-800 transition-colors">Log In</a>`;
+                if (mobC) mobC.innerHTML = `<a href="#/login" onclick="toggleMobileMenu()" class="block w-full text-center whitespace-nowrap py-2 bg-slate-900 text-white font-bold rounded-xl">Log In</a>`;
+            }
+        }
+
+        function logout() {
+            State.user = null;
+            State.userPlan = null;
+            saveState();
+            toast('Logged out');
+            renderRoute();
+        }
+
+        function toggleSave(id, e) {
+            if (e) e.stopPropagation();
+            const idx = State.saved.indexOf(id);
+            if (idx > -1) State.saved.splice(idx, 1);
+            else State.saved.push(id);
+            saveState();
+            toast(idx > -1 ? 'Removed from saved properties' : 'Saved to workspace favorites', 'success');
+            renderRoute();
+        }
+
+        function renderPropertyCard(p) {
+            const isSaved = State.saved.includes(p.id);
+            const artwork = pdGallery(p)[0];
+
+            return `
+                <div class="glass-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all flex flex-col justify-between border border-slate-200 dark:border-slate-800 group">
+                    <div>
+                        <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden">
+                            <img src="${artwork}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1">
+                                <span class="bg-navy-900/90 backdrop-blur-md text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">${p.type}</span>
+                                ${p.isVerified ? `<span class="badge-verified text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow"><i class="fa-solid fa-shield-check mr-1"></i>Verified</span>` : ''}
+                                ${p.isExclusive ? `<span class="badge-exclusive text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">0% Brokerage</span>` : ''}
+                            </div>
+
+                            <button onclick="toggleSave(${p.id}, event)" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-navy-900/80 backdrop-blur-md text-white flex items-center justify-center hover:bg-white hover:text-rose-500 ${isSaved ? 'text-rose-500 bg-white' : ''} transition-all">
+                                <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-heart text-xs"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="p-5 space-y-2">
+                            <div class="flex justify-between items-baseline">
+                                <div class="text-xl font-display font-extrabold text-brand-500 dark:text-brand-accent">${formatINR(p.price)} ${p.purpose === 'Rent' ? '<span class="text-xs font-normal text-slate-400">/mo</span>' : ''}</div>
+                                <span class="text-[10px] text-slate-400 font-medium">₹${p.pricePerSqFt}/sq.ft</span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 dark:text-white line-clamp-1 text-sm">${p.title}</h3>
+                            <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${p.locality}, ${p.city}</p>
+                            
+                            <div class="flex items-center gap-3 text-xs font-semibold pt-2 text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800/60">
+                                ${p.bedrooms ? `<span><i class="fa-solid fa-bed text-brand-500 mr-1"></i>${p.bedrooms} BHK</span>` : ''}
+                                <span><i class="fa-solid fa-bath text-brand-500 mr-1"></i>${p.bathrooms} Bath</span>
+                                <span><i class="fa-solid fa-ruler-combined text-brand-500 mr-1"></i>${p.area} sqft</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 pt-0 flex gap-2">
+                        <a href="#/p/${p.id}" class="flex-1 text-center py-2.5 rounded-xl font-bold text-xs bg-slate-900 dark:bg-slate-800 hover:bg-brand-500 text-white transition-colors">View Property</a>
+                        <a href="#/book/${p.id}" class="py-2.5 px-3.5 rounded-xl font-bold text-xs bg-brand-accent/10 text-brand-accent hover:bg-brand-accent hover:text-white transition-colors" title="Book Site Visit">
+                            <i class="fa-regular fa-calendar-check text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Post Property Dynamic Modal
+        function pdNormCity(el){
+          let v=(el.value||'').trim().replace(/\s+/g,' ');
+          const known=new Set((State.properties||[]).map(x=>x.city).filter(Boolean));
+          document.querySelectorAll('#headerCitySelect option').forEach(o=>known.add(o.value));
+          const hit=[...known].find(k=>k.toLowerCase()===v.toLowerCase());
+          if(hit && hit!=='All Cities') v=hit; else if(v===v.toLowerCase()) v=v.replace(/\b[a-z]/g,c=>c.toUpperCase());
+          el.value=v;
+        }
+        function openPostPropertyModal() {
+            openModal(`
+                <div class="bg-white dark:bg-navy-900 p-6 sm:p-8 rounded-3xl max-w-lg w-full space-y-4 border border-slate-200 dark:border-slate-800 text-xs">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-xl font-display font-extrabold text-slate-900 dark:text-white">Post Free Property</h2>
+                            <p class="text-slate-500">Sell or Rent faster with zero brokerage fees</p>
+                        </div>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+
+                    <form onsubmit="submitPostProperty(event)" class="space-y-3">
+                        <div>
+                            <label class="block font-bold mb-1">Property Title *</label>
+                            <input id="ppTitle" required placeholder="e.g. Skyline 3BHK Penthouse" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Purpose</label>
+                                <select id="ppPurpose" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                                    <option value="Buy">Sell</option>
+                                    <option value="Rent">Rent Out</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Property Type</label>
+                                <select id="ppType" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                                    <option>Apartment</option><option>Villa</option><option>House</option><option>Penthouse</option><option>Commercial</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">City *</label>
+                                <input id="ppCity" list="ppCityList" required maxlength="60" autocomplete="off" placeholder="Type any city, e.g. Surat" onblur="pdNormCity(this)" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                                <datalist id="ppCityList">${[...new Set(['Mumbai','Delhi-NCR','Gurugram','Bengaluru','Pune','Ahmedabad','Hyderabad',...State.properties.map(x=>x.city).filter(Boolean)])].map(c=>`<option value="${pdEsc(c)}"></option>`).join('')}</datalist>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Locality *</label>
+                                <input id="ppLocality" required placeholder="e.g. Bandra West" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Total Price (₹)</label>
+                                <input id="ppPrice" type="number" required placeholder="e.g. 12000000" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Bedrooms</label>
+                                <input id="ppBhk" type="number" value="3" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Area (sqft)</label>
+                                <input id="ppArea" type="number" value="1500" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="block font-bold mb-1">Bathrooms</label><input id="ppBath" type="number" min="0" value="2" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div>
+                            <div><label class="block font-bold mb-1">Owner mobile *</label><input id="ppPhone" type="tel" required pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div>
+                        </div>
+                        <div><label class="block font-bold mb-1">Owner email *</label><input id="ppEmail" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div>
+                        <div>
+                            <label class="block font-bold mb-1">Detailed Description</label>
+                            <textarea id="ppDesc" rows="2" placeholder="Mention key property highlights..." class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl shadow-lg transition-colors">
+                            Publish Property Listing
+                        </button>
+                    </form>
+                </div>
+            `);
+        }
+
+        function submitPostProperty(e) {
+            e.preventDefault();
+            const title = document.getElementById('ppTitle').value;
+            const purpose = document.getElementById('ppPurpose').value;
+            const type = document.getElementById('ppType').value;
+            const city = document.getElementById('ppCity').value;
+            const locality = document.getElementById('ppLocality').value;
+            const price = parseFloat(document.getElementById('ppPrice').value || '0');
+            const bedrooms = parseInt(document.getElementById('ppBhk').value || '2');
+            const area = parseInt(document.getElementById('ppArea').value || '1200');
+            const desc = document.getElementById('ppDesc').value || 'Newly posted property listing.';
+
+            const newProp = {
+                id: State.properties.length + 101,
+                title, purpose, type, city, locality,
+                address: `${locality}, ${city}`,
+                price, pricePerSqFt: Math.round(price / area),
+                bedrooms, bathrooms: bedrooms, area, hue: 140, image: pdGallery({type})[0],
+                status: 'Active', isVerified: true, isExclusive: true, reraApproved: true,
+                constructionStatus: 'Ready to Move',
+                amenities: ['Power Backup', 'Security', 'Lift'],
+                description: desc,
+                owner: { name: State.user || 'Owner', phone: '+91 98980 00000', email: State.userEmail || 'owner@demo.com' }
+            };
+
+            State.properties.unshift(newProp);
+            saveState();
+            closeModal();
+            toast('Property published successfully to live listings!', 'success');
+            location.hash = '#/listings';
+            renderRoute();
+        }
+
+        function openPlanModal(pid) {
+            openModal(`
+                <div class="bg-white dark:bg-navy-900 p-6 sm:p-8 rounded-3xl max-w-3xl w-full space-y-6 border border-slate-200 dark:border-slate-800">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-xl font-display font-bold">Choose Owner Pass</h2>
+                            <p class="text-xs text-slate-500">Unlock owner direct mobile, email & exact address</p>
+                        </div>
+                        <button onclick="closeModal()" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${State.plans.map(p => `
+                            <div class="glass-card p-5 rounded-2xl border ${p.id === State.userPlan ? 'border-brand-500' : 'border-slate-200 dark:border-slate-800'} space-y-3 flex flex-col justify-between">
+                                <div class="space-y-2">
+                                    <h3 class="font-bold text-sm">${p.name}</h3>
+                                    <div class="text-2xl font-display font-bold">₹${p.price} <span class="text-[10px] font-normal text-slate-400">/ ${p.days}d</span></div>
+                                    <ul class="text-[11px] space-y-1.5 text-slate-600 dark:text-slate-300">
+                                        ${p.perks.map(perk => `<li>✓ ${perk}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <button onclick="selectPlan('${p.id}', ${pid || 'null'})" class="w-full py-2 rounded-xl font-bold text-xs bg-brand-500 text-white hover:bg-brand-600 transition-colors">
+                                    Select Pass
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `);
+        }
+
+        function selectPlan(id, pid) {
+            State.userPlan = id;
+            if (!State.user) State.user = 'Aarav Mehta';
+            const d = new Date();
+            const planObj = State.plans.find(x => x.id === id);
+            d.setDate(d.getDate() + (planObj ? planObj.days : 30));
+            State.planExp = d.toISOString().slice(0, 10);
+            
+            saveState();
+            closeModal();
+            toast(`${planObj ? planObj.name : 'Pass'} activated! All owner details unlocked.`, 'success');
+            
+            if (pid) location.hash = '#/p/' + pid;
+            else renderRoute();
+        }
+
+        // View Definitions
+        const Views = {
+            home: () => `
+                <div class="space-y-12">
+                    <!-- PropDirect Hero Search Banner -->
+                    <section class="rounded-3xl bg-navy-900 text-white p-8 sm:p-12 hero-gradient border border-slate-800 shadow-2xl space-y-6">
+                        <div class="flex flex-wrap gap-2 text-xs font-bold">
+                            <button onclick="setSearchMode('Buy')" class="px-4 py-1.5 rounded-full ${State.searchMode === 'Buy' ? 'bg-brand-accent text-white' : 'bg-slate-800 text-slate-300'}">Buy Properties</button>
+                            <button onclick="setSearchMode('Rent')" class="px-4 py-1.5 rounded-full ${State.searchMode === 'Rent' ? 'bg-brand-accent text-white' : 'bg-slate-800 text-slate-300'}">Rentals</button>
+                            <button onclick="setSearchMode('Commercial')" class="px-4 py-1.5 rounded-full ${State.searchMode === 'Commercial' ? 'bg-brand-accent text-white' : 'bg-slate-800 text-slate-300'}">Commercial</button>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-5xl font-display font-extrabold max-w-3xl leading-tight">
+                            Find your dream property in <span class="text-brand-accent">${State.selectedCity}</span>
+                        </h1>
+                        
+                        <div class="bg-white dark:bg-navy-950 p-3 rounded-2xl flex flex-col md:flex-row gap-2 text-slate-800 dark:text-white shadow-xl border border-slate-200 dark:border-slate-800">
+                            <div class="flex items-center gap-2 px-3 flex-1 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                                <input id="heroLocality" placeholder="Search locality or property title..." class="w-full py-2.5 text-xs bg-transparent border-0 focus:outline-none">
+                            </div>
+                            
+                            <select id="heroType" class="px-3 py-2.5 text-xs bg-transparent border-0 focus:outline-none dark:bg-navy-950">
+                                <option value="">All Types</option>
+                                <option>Apartment</option><option>Villa</option><option>House</option><option>Penthouse</option><option>Commercial</option>
+                            </select>
+
+                            <button onclick="executeHeroSearch()" class="bg-brand-accent hover:bg-brand-accentHover text-white px-8 py-3 rounded-xl font-bold text-xs transition-colors">
+                                Search Properties
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Featured Properties Grid -->
+                    <section class="space-y-6">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-2xl font-display font-extrabold">Top Verified Listings</h2>
+                                <p class="text-xs text-slate-500">Handpicked direct owner properties in ${State.selectedCity}</p>
+                            </div>
+                            <a href="#/listings" class="text-xs font-bold text-brand-accent hover:underline">Explore All &rarr;</a>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            ${State.properties.filter(p => State.selectedCity === 'All Cities' || p.city === State.selectedCity).slice(0, 6).map(renderPropertyCard).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Why PropDirect Banner -->
+                    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+                            <h3 class="font-bold text-sm">0% Brokerage Guarantee</h3>
+                            <p class="text-xs text-slate-500">Connect directly with true owners and eliminate middleman brokerage commissions.</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                            <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-calendar-check"></i></div>
+                            <h3 class="font-bold text-sm">Instant Site Visit Schedule</h3>
+                            <p class="text-xs text-slate-500">Pick preferred inspection slots and visit properties with verified owner confirmation.</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-calculator"></i></div>
+                            <h3 class="font-bold text-sm">RERA & Financial Tools</h3>
+                            <p class="text-xs text-slate-500">Check RERA approvals, calculate monthly EMIs, and review price per square foot trends.</p>
+                        </div>
+                    </section>
+                </div>
+            `,
+
+            listings: () => `
+                <div class="space-y-6">
+                    <div>
+                        <h1 class="text-3xl font-display font-extrabold">Real Estate Marketplace</h1>
+                        <p class="text-xs text-slate-500">Showing verified listings in ${State.selectedCity}</p>
+                    </div>
+                    
+                    <!-- Property Filter Toolbar -->
+                    <div class="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+                        <input id="fQuery" oninput="applyMarketFilters()" placeholder="Locality or title..." class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950 focus:outline-none">
+                        
+                        <select id="fType" onchange="applyMarketFilters()" class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950 focus:outline-none">
+                            <option value="">All Property Types</option>
+                            <option>Apartment</option><option>Villa</option><option>House</option><option>Penthouse</option><option>Commercial</option>
+                        </select>
+
+                        <select id="fBhk" onchange="applyMarketFilters()" class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950 focus:outline-none">
+                            <option value="">Any BHK</option>
+                            <option value="1">1 BHK</option><option value="2">2 BHK</option><option value="3">3 BHK</option><option value="4">4+ BHK</option>
+                        </select>
+
+                        <select id="fBudget" onchange="applyMarketFilters()" class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950 focus:outline-none">
+                            <option value="">Any Budget</option>
+                            <option value="10000000">Under ₹1 Cr</option>
+                            <option value="30000000">Under ₹3 Cr</option>
+                            <option value="50000000">Above ₹3 Cr</option>
+                        </select>
+
+                        <select id="fStatus" onchange="applyMarketFilters()" class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950 focus:outline-none">
+                            <option value="">Any Construction Status</option><option value="Ready to Move">Ready to Move</option><option value="Under Construction">Under Construction</option>
+                        </select>
+                        <select id="fPurpose" onchange="applyMarketFilters()" class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950"><option value="">Buy, Rent & Commercial</option><option value="Buy">Buy</option><option value="Rent">Rent</option><option value="Commercial">Commercial</option></select>
+                        <select id="fSort" onchange="applyMarketFilters()" class="px-3 py-2 rounded-xl border dark:border-slate-700 dark:bg-navy-950"><option value="recommended">Recommended</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="area">Largest Area</option></select>
+                    </div>
+                    <div id="listingCount" class="text-xs text-slate-500"></div>
+                    <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </div>
+            `,
+
+            plans: () => `
+                <div class="max-w-6xl mx-auto space-y-8">
+                    <div class="text-center space-y-2">
+                        <h1 class="text-3xl font-display font-extrabold">Owner Contact Membership Passes</h1>
+                        <p class="text-xs text-slate-500">Select a membership pass to immediately unlock owner mobile numbers, email addresses & site visit schedules.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${State.plans.map(p => `
+                            <div class="glass-card p-6 rounded-2xl border ${p.id === State.userPlan ? 'border-brand-accent shadow-xl' : 'border-slate-200 dark:border-slate-800'} space-y-4 flex flex-col justify-between">
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="font-bold text-base">${p.name}</h3>
+                                        ${p.featured ? `<span class="bg-brand-accent/10 text-brand-accent text-[10px] font-bold px-2 py-0.5 rounded-full">Most Popular</span>` : ''}
+                                    </div>
+                                    <div class="text-3xl font-display font-extrabold">₹${p.price} <span class="text-xs font-normal text-slate-400">/ ${p.days} days</span></div>
+                                    <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-300">
+                                        ${p.perks.map(perk => `<li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> <span>${perk}</span></li>`).join('')}
+                                    </ul>
+                                </div>
+                                <button onclick="selectPlan('${p.id}')" class="w-full py-2.5 rounded-xl font-bold text-xs ${p.id === State.userPlan ? 'bg-emerald-600 text-white' : 'bg-brand-accent text-white hover:bg-brand-accentHover'} transition-colors">
+                                    ${p.id === State.userPlan ? 'Active Pass ✓' : 'Activate Membership'}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `,
+
+            dashboard: () => {
+                if (!State.user) {
+                    return `
+                        <div class="max-w-md mx-auto text-center space-y-4 p-8 glass-card rounded-2xl border">
+                            <h2 class="text-2xl font-bold">Please Log In</h2>
+                            <p class="text-xs text-slate-500">Sign in to manage your site visit bookings, saved properties, and membership passes.</p>
+                            <a href="#/login" class="inline-block py-2.5 px-6 bg-brand-accent text-white font-bold text-xs rounded-xl">Log In Now</a>
+                        </div>
+                    `;
+                }
+
+                const upcoming = State.appointments;
+                const activePlanObj = State.plans.find(x => x.id === State.userPlan);
+
+                return `
+                    <div class="space-y-8">
+                        <div>
+                            <h1 class="text-3xl font-display font-extrabold">My PropDirect Workspace</h1>
+                            <p class="text-xs text-slate-500">Manage your appointment bookings, saved properties, and pass subscriptions.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+                                <h3 class="font-bold text-xs text-slate-400 uppercase tracking-wider">User Account Profile</h3>
+                                <div class="text-lg font-bold">${State.user}</div>
+                                <p class="text-xs text-slate-500">${State.userEmail}</p>
+                            </div>
+
+                            <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2 flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-bold text-xs text-slate-400 uppercase tracking-wider">Active Pass Status</h3>
+                                    <div class="text-lg font-bold">${activePlanObj ? activePlanObj.name : 'No Active Pass'}</div>
+                                    <p class="text-xs text-slate-500">${State.planExp ? 'Valid until ' + State.planExp : 'Unlock direct contact details'}</p>
+                                </div>
+                                <a href="#/plans" class="py-2 px-4 rounded-xl text-xs font-bold bg-brand-accent text-white hover:bg-brand-accentHover">
+                                    ${activePlanObj ? 'Upgrade Pass' : 'Get Pass'}
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h2 class="text-xl font-bold">Scheduled Site Visits</h2>
+                            <div class="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-100 dark:bg-navy-900 border-b dark:border-slate-800">
+                                        <tr><th class="p-3">Appointment ID</th><th class="p-3">Property</th><th class="p-3">Schedule</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y dark:divide-slate-800">
+                                        ${upcoming.length ? upcoming.map(a => {
+                                            const p = State.properties.find(x => x.id === a.pid);
+                                            return `
+                                                <tr>
+                                                    <td class="p-3 font-mono">${a.id}</td>
+                                                    <td class="p-3 font-bold">${p ? p.title : '#' + a.pid}</td>
+                                                    <td class="p-3">${a.date}, ${a.time}</td>
+                                                    <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800'}">${a.status}</span></td>
+                                                    <td class="p-3 space-x-2">
+                                                        <button onclick="rescheduleAppt('${a.id}')" class="font-bold text-slate-600 dark:text-slate-300 hover:text-brand-accent">+7 Days</button>
+                                                        <button onclick="cancelAppt('${a.id}')" class="font-bold text-rose-500 hover:underline">Cancel</button>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('') : `<tr><td colspan="5" class="p-4 text-slate-400 text-center">No active scheduled site visits.</td></tr>`}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h2 class="text-xl font-bold">Saved Favorites</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                ${State.saved.length ? State.saved.map(id => {
+                                    const p = State.properties.find(x => x.id === id);
+                                    return p ? renderPropertyCard(p) : '';
+                                }).join('') : `<p class="text-xs text-slate-400 col-span-full">No saved properties yet.</p>`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            admin: () => {
+                const tab = State.adminTab || 'Properties';
+                return `
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center">
+                            <h1 class="text-3xl font-display font-extrabold">Admin Operations Console</h1>
+                            <span class="bg-brand-accent text-white text-xs font-bold px-3 py-1 rounded-full">System Administrator</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="glass-card p-4 rounded-xl border border-slate-200 dark:border-slate-800"><div class="text-2xl font-bold font-display">${State.properties.length}</div><div class="text-xs text-slate-500">Total Listings</div></div>
+                            <div class="glass-card p-4 rounded-xl border border-slate-200 dark:border-slate-800"><div class="text-2xl font-bold font-display">${State.appointments.length}</div><div class="text-xs text-slate-500">Site Visit Leads</div></div>
+                            <div class="glass-card p-4 rounded-xl border border-slate-200 dark:border-slate-800"><div class="text-2xl font-bold font-display">₹1.48 L</div><div class="text-xs text-slate-500">Pass Revenue</div></div>
+                            <div class="glass-card p-4 rounded-xl border border-slate-200 dark:border-slate-800"><div class="text-2xl font-bold font-display">${State.plans.length}</div><div class="text-xs text-slate-500">Active Plans</div></div>
+                        </div>
+
+                        <div class="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                            ${['Properties', 'Appointments', 'Plans'].map(t => `
+                                <button onclick="setAdminTab('${t}')" class="px-4 py-2 rounded-xl text-xs font-bold ${tab === t ? 'bg-slate-900 dark:bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'} transition-colors">${t}</button>
+                            `).join('')}
+                        </div>
+
+                        ${tab === 'Properties' ? `
+                            <div class="glass-card rounded-2xl border overflow-x-auto text-xs">
+                                <table class="w-full text-left">
+                                    <thead class="bg-slate-100 dark:bg-navy-900 border-b"><tr><th class="p-3">ID</th><th class="p-3">Title</th><th class="p-3">City</th><th class="p-3">Price</th><th class="p-3">Status</th><th class="p-3">Manage</th></tr></thead>
+                                    <tbody class="divide-y">
+                                        ${State.properties.map(p => `
+                                            <tr>
+                                                <td class="p-3">#${p.id}</td>
+                                                <td class="p-3 font-bold">${p.title}</td>
+                                                <td class="p-3">${p.city}</td>
+                                                <td class="p-3">${formatINR(p.price)}</td>
+                                                <td class="p-3">
+                                                    <select onchange="updatePropStatus(${p.id}, this.value)" class="px-2 py-1 rounded border text-xs dark:bg-navy-950">
+                                                        <option ${p.status === 'Active' ? 'selected' : ''}>Active</option>
+                                                        <option ${p.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                                                    </select>
+                                                </td>
+                                                <td class="p-3 whitespace-nowrap"><button onclick="editProperty(${p.id})" class="text-brand-accent font-bold mr-2">Edit</button><button onclick="deleteProperty(${p.id})" class="text-rose-500 font-bold">Delete</button></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+
+                        ${tab === 'Appointments' ? `
+                            <div class="glass-card rounded-2xl border overflow-x-auto text-xs">
+                                <table class="w-full text-left">
+                                    <thead class="bg-slate-100 dark:bg-navy-900 border-b"><tr><th class="p-3">ID</th><th class="p-3">Visitor</th><th class="p-3">Schedule</th><th class="p-3">Status</th></tr></thead>
+                                    <tbody class="divide-y">
+                                        ${State.appointments.map(a => `
+                                            <tr>
+                                                <td class="p-3 font-mono">${a.id}</td>
+                                                <td class="p-3 font-bold">${a.name}</td>
+                                                <td class="p-3">${a.date}, ${a.time}</td>
+                                                <td class="p-3">
+                                                    <select onchange="updateApptStatus('${a.id}', this.value)" class="px-2 py-1 rounded border text-xs dark:bg-navy-950">
+                                                        ${['Pending', 'Confirmed', 'Completed', 'Cancelled'].map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+
+                        ${tab === 'Plans' ? `
+                            <div class="glass-card rounded-2xl border overflow-x-auto text-xs">
+                                <table class="w-full text-left">
+                                    <thead class="bg-slate-100 dark:bg-navy-900 border-b"><tr><th class="p-3">Pass Name</th><th class="p-3">Price (₹)</th><th class="p-3">Validity</th></tr></thead>
+                                    <tbody class="divide-y">
+                                        ${State.plans.map(p => `
+                                            <tr>
+                                                <td class="p-3 font-bold">${p.name}</td>
+                                                <td class="p-3"><input type="number" value="${p.price}" onchange="updatePlanPrice('${p.id}', this.value)" class="w-24 px-2 py-1 border rounded dark:bg-navy-950 text-xs"></td>
+                                                <td class="p-3">${p.days} days</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            },
+
+            login: () => `
+                <div class="max-w-5xl mx-auto py-4">
+                    <div class="grid md:grid-cols-2 gap-0 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 shadow-sm">
+                        <div class="bg-gradient-to-br from-brand-700 to-brand-500 text-white p-8 sm:p-10 flex flex-col justify-center space-y-6">
+                            <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-xl"><i class="fa-solid fa-house-flag"></i></div>
+                            <div class="space-y-2">
+                                <h1 class="text-3xl font-display font-extrabold">Welcome Back</h1>
+                                <p class="text-xs text-white/80 leading-relaxed">Log in to manage your site visits, saved properties and membership pass.</p>
+                            </div>
+                            <ul class="space-y-3 text-xs font-semibold">
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-300"></i>Zero brokerage, direct verified owners</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-300"></i>Unlock owner contacts with a plan</li>
+                                <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-300"></i>Book and track site visits</li>
+                            </ul>
+                        </div>
+                        <div class="p-8 sm:p-10 flex flex-col justify-center">
+                            <h2 class="text-xl font-display font-extrabold mb-1">Sign In</h2>
+                            <p class="text-xs text-slate-500 mb-5">Enter your details to continue.</p>
+                            <form onsubmit="submitLogin(event)" class="space-y-4 text-xs">
+                                <div>
+                                    <label class="block font-bold mb-1">Full Name</label>
+                                    <input id="lName" required value="Aarav Mehta" class="w-full px-3 py-2.5 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">Email Address</label>
+                                    <input id="lEmail" type="email" required value="aarav.mehta@demo.com" class="w-full px-3 py-2.5 border rounded-xl dark:bg-navy-950 dark:border-slate-700">
+                                </div>
+                                <button type="submit" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl shadow-lg transition-colors">Sign In</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        function renderDetail(id) {
+            const p = State.properties.find(x => x.id === parseInt(id));
+            if (!p) return `<div class="py-12 text-center text-xs text-slate-400">Property not found. <a href="#/listings" class="text-brand-accent">Return to listings</a></div>`;
+            const isUnlocked = !!State.userPlan;
+            const owner = p.owner;
+
+            // EMI Calculation for widget preview
+            const monthlyEmi = Math.round((p.price * 0.8 * 0.085) / 12);
+
+            return `
+                <div class="space-y-8 max-w-4xl mx-auto">
+                    <a href="#/listings" class="text-xs font-bold text-brand-accent hover:underline">&larr; Back to search results</a>
+                    
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap gap-2 text-xs font-bold">
+                            <span class="bg-brand-500 text-white px-2.5 py-0.5 rounded-full">${p.type}</span>
+                            ${p.isVerified ? `<span class="badge-verified text-white px-2.5 py-0.5 rounded-full">RERA Approved & Verified</span>` : ''}
+                            <span class="bg-slate-100 dark:bg-navy-800 px-2.5 py-0.5 rounded-full">${p.constructionStatus}</span>
+                        </div>
+                        <h1 class="text-3xl font-display font-extrabold">${p.title}</h1>
+                        <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${p.locality}, ${p.city}</p>
+                    </div>
+
+                    <div class="aspect-[16/9] rounded-3xl overflow-hidden bg-slate-900">
+                        <img src="${pdGallery(p)[0]}" class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="md:col-span-2 space-y-6">
+                            <div class="glass-card p-6 rounded-2xl border space-y-4">
+                                <div class="flex justify-between items-baseline border-b pb-4 border-slate-200 dark:border-slate-800">
+                                    <div>
+                                        <div class="text-3xl font-display font-extrabold text-brand-500 dark:text-brand-accent">${formatINR(p.price)}</div>
+                                        <div class="text-xs text-slate-400">₹${p.pricePerSqFt} per sq.ft</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xs font-bold text-slate-500">Estimated EMI</div>
+                                        <div class="text-sm font-bold text-emerald-600">₹${monthlyEmi.toLocaleString('en-IN')}/mo</div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-4 text-xs font-semibold text-center py-2">
+                                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy-900"><div class="text-slate-400 text-[10px]">Bedrooms</div><div class="font-bold text-sm">${p.bedrooms || 'N/A'} BHK</div></div>
+                                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy-900"><div class="text-slate-400 text-[10px]">Super Area</div><div class="font-bold text-sm">${p.area} sqft</div></div>
+                                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-navy-900"><div class="text-slate-400 text-[10px]">Bathrooms</div><div class="font-bold text-sm">${p.bathrooms}</div></div>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <h3 class="font-bold text-sm">Property Overview</h3>
+                                    <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${p.description}</p>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <h3 class="font-bold text-sm">Amenities</h3>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${p.amenities.map(a => `<span class="px-3 py-1 bg-slate-100 dark:bg-navy-900 border rounded-full text-xs font-medium">${a}</span>`).join('')}
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <h3 class="font-bold text-sm">Street Address</h3>
+                                    <p class="text-xs ${isUnlocked ? '' : 'blur-lock'} text-slate-600 dark:text-slate-300">${isUnlocked ? p.address : 'Demo Street Address Hidden, Locality, City 000000'}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Contact & Site Visit Sidebar -->
+                        <div class="space-y-4">
+                            <div class="glass-card p-6 rounded-2xl border space-y-4">
+                                <h3 class="font-bold text-sm">Verified Owner Contact</h3>
+                                ${isUnlocked ? `
+                                    <div class="text-xs space-y-2 border-b pb-4 border-slate-200 dark:border-slate-800">
+                                        <div class="font-bold text-slate-900 dark:text-white text-sm">${owner.name}</div>
+                                        <p><i class="fa-solid fa-phone text-brand-accent mr-2"></i>${owner.phone}</p>
+                                        <p><i class="fa-solid fa-envelope text-brand-accent mr-2"></i>${owner.email}</p>
+                                    </div>
+                                    <button onclick="toast('Direct inquiry sent to owner!')" class="w-full py-2.5 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-colors">Call Owner</button>
+                                    <a href="#/book/${p.id}" class="block text-center py-2.5 bg-brand-accent hover:bg-brand-accentHover text-white font-bold rounded-xl text-xs transition-colors">Schedule Site Visit</a>
+                                ` : `
+                                    <div class="space-y-3">
+                                        <div class="text-xs space-y-1 blur-lock">
+                                            <div class="font-bold text-slate-900 dark:text-white">Owner Mobile Hidden</div>
+                                            <p>+91 9XXXX XXXXX</p>
+                                        </div>
+                                        <button onclick="openPlanModal(${p.id})" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl text-xs transition-colors">
+                                            Unlock Phone & Address
+                                        </button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBooking(id) {
+            const p = State.properties.find(x => x.id === parseInt(id));
+            if (!p) return `<div class="py-12 text-center text-xs text-slate-400">Property not found</div>`;
+
+            const today = new Date().toISOString().slice(0, 10);
+
+            return `
+                <div class="max-w-md mx-auto space-y-6 py-4">
+                    <h1 class="text-2xl font-display font-extrabold">Schedule Inspection Visit</h1>
+                    <form onsubmit="submitBooking(event, ${p.id})" class="glass-card p-6 rounded-2xl border space-y-4 text-xs">
+                        <div>
+                            <label class="block font-bold mb-1">Property</label>
+                            <input value="${pdEsc(p.title)}" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 dark:bg-navy-950">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Full Name *</label>
+                            <input id="bName" required value="${pdEsc(State.user || '')}" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Mobile Number *</label>
+                            <input id="bMobile" required pattern="[6-9][0-9]{9}" value="${pdEsc(String(State.userPhone||'').replace(/\D/g,'').slice(-10))}" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Preferred Visit Date *</label>
+                            <input id="bDate" type="date" min="${today}" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Time Slot *</label>
+                            <select id="bTime" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950">
+                                <option value="">Select Time Slot</option>
+                                <option>10:00 AM</option><option>12:00 PM</option><option>03:00 PM</option><option>05:00 PM</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-brand-accent text-white font-extrabold rounded-xl hover:bg-brand-accentHover">Confirm Visit Booking</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderConfirmation(id) {
+            const a = State.appointments.find(x => x.id === id);
+            return `
+                <div class="max-w-md mx-auto space-y-6 py-8 text-center">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 font-bold text-2xl flex items-center justify-center mx-auto"><i class="fa-solid fa-circle-check"></i></div>
+                    <h1 class="text-2xl font-display font-bold">Inspection Visit Confirmed!</h1>
+                    <div class="glass-card p-6 rounded-2xl border text-left text-xs space-y-2">
+                        <p><b>Appointment ID:</b> <span class="font-mono">${a ? a.id : id}</span></p>
+                        <p><b>Date & Time:</b> ${a ? a.date + ' at ' + a.time : 'Scheduled'}</p>
+                    </div>
+                    <a href="#/dashboard" class="inline-block py-2.5 px-6 bg-brand-accent text-white font-bold text-xs rounded-xl">View My Workspace</a>
+                </div>
+            `;
+        }
+
+        function setSearchMode(mode) {
+            State.searchMode = mode;
+            renderRoute();
+        }
+
+        function executeHeroSearch() {
+            const loc = document.getElementById('heroLocality')?.value || '';
+            const type = document.getElementById('heroType')?.value || '';
+            location.hash = '#/listings';
+            setTimeout(() => {
+                if (document.getElementById('fQuery')) document.getElementById('fQuery').value = loc;
+                if (document.getElementById('fType')) document.getElementById('fType').value = type;
+                applyMarketFilters();
+            }, 50);
+        }
+
+        function applyMarketFilters() {
+            const q = (document.getElementById('fQuery')?.value || '').toLowerCase();
+            const type = document.getElementById('fType')?.value || '';
+            const bhk = parseInt(document.getElementById('fBhk')?.value || '0');
+            const maxPrice = parseInt(document.getElementById('fBudget')?.value || '0');
+            const status = document.getElementById('fStatus')?.value || '';
+
+            const filtered = State.properties.filter(p => {
+                const matchCity = State.selectedCity === 'All Cities' || p.city === State.selectedCity;
+                const matchQ = (p.title + p.locality + p.city).toLowerCase().includes(q);
+                const matchType = !type || p.type === type;
+                const matchBhk = !bhk || p.bedrooms >= bhk;
+                const matchPrice = !maxPrice || (maxPrice === 50000000 ? p.price >= 30000000 : p.price <= maxPrice);
+                const matchStatus = !status || p.constructionStatus === status;
+
+                return matchCity && matchQ && matchType && matchBhk && matchPrice && matchStatus;
+            });
+
+            const grid = document.getElementById('listingsGrid');
+            if (grid) grid.innerHTML = filtered.map(renderPropertyCard).join('') || `<div class="col-span-full text-center py-12 text-xs text-slate-400">No properties matched your search filters.</div>`;
+        }
+
+        function submitBooking(e, pid) {
+            e.preventDefault();
+            const id = 'PD-' + Math.floor(1000 + Math.random() * 9000);
+            const date = document.getElementById('bDate').value;
+            const time = document.getElementById('bTime').value;
+            const name = document.getElementById('bName').value;
+            const mobile = document.getElementById('bMobile').value;
+
+            State.appointments.unshift({ id, pid, date, time, status: 'Confirmed', name, mobile });
+            saveState();
+            toast('Inspection visit booked!', 'success');
+            location.hash = '#/confirm/' + id;
+        }
+
+        function rescheduleAppt(id) {
+            const a = State.appointments.find(x => x.id === id);
+            if (a) {
+                const d = new Date(a.date);
+                d.setDate(d.getDate() + 7);
+                a.date = d.toISOString().slice(0, 10);
+                a.status = 'Rescheduled';
+                saveState();
+                toast('Rescheduled +7 days', 'success');
+                renderRoute();
+            }
+        }
+
+        function cancelAppt(id) {
+            const a = State.appointments.find(x => x.id === id);
+            if (a) {
+                a.status = 'Cancelled';
+                saveState();
+                toast('Appointment cancelled');
+                renderRoute();
+            }
+        }
+
+        function setAdminTab(t) {
+            State.adminTab = t;
+            renderRoute();
+        }
+
+        function updatePropStatus(id, val) {
+            const p = State.properties.find(x => x.id === id);
+            if (p) p.status = val;
+            saveState();
+            toast('Property status updated', 'success');
+        }
+
+        function updatePlanPrice(id, val) {
+            const p = State.plans.find(x => x.id === id);
+            if (p) p.price = parseFloat(val) || p.price;
+            saveState();
+            toast('Plan price updated', 'success');
+        }
+
+        function updateApptStatus(id, val) {
+            const a = State.appointments.find(x => x.id === id);
+            if (a) a.status = val;
+            saveState();
+            toast('Appointment status updated', 'success');
+        }
+
+        function submitLogin(e) {
+            e.preventDefault();
+            State.user = document.getElementById('lName').value;
+            State.userEmail = document.getElementById('lEmail').value;
+            saveState();
+            toast('Logged in successfully', 'success');
+            location.hash = '#/dashboard';
+        }
+
+        function subscribeAlerts(e) {
+            e.preventDefault();
+            toast('Subscribed to property price alerts!', 'success');
+            e.target.reset();
+        }
+
+        function renderRoute() {
+            const app = document.getElementById('app');
+            const hash = location.hash.slice(2) || '';
+            const [route, param] = hash.split('/');
+
+            document.querySelectorAll('.nav-link').forEach(a => {
+                const r = a.getAttribute('data-route');
+                const active = r === (route || 'home');
+                a.className = `nav-link py-1 hover:text-brand-accent transition-colors ${active ? 'text-brand-accent font-extrabold border-b-2 border-brand-accent' : 'text-slate-600 dark:text-slate-300'}`;
+            });
+
+            if (route === 'p' && param) app.innerHTML = renderDetail(param);
+            else if (route === 'book' && param) app.innerHTML = renderBooking(param);
+            else if (route === 'confirm' && param) app.innerHTML = renderConfirmation(param);
+            else if (Views[route]) {
+                app.innerHTML = Views[route]();
+                if (route === 'listings') applyMarketFilters();
+            } else app.innerHTML = Views.home();
+
+            updateAuthHeader();
+            window.scrollTo(0, 0);
+        }
+
+
+        // PropDirect upgraded browser-demo functionality.
+        // Data persists in localStorage on this device. A production site needs a secure backend.
+        const pdEsc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const pdToday = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+        const pdPlanActive = () => !!State.userPlan && (!State.planExp || State.planExp>=pdToday());
+        State.properties=Array.isArray(State.properties)?State.properties:[...PROPERTIES_MOCK];
+        State.saved=Array.isArray(State.saved)?State.saved:[];
+        State.appointments=Array.isArray(State.appointments)?State.appointments:[];
+        State.plans=Array.isArray(State.plans)?State.plans:[...PLANS_DATA];
+        State.plans.forEach(pl=>{const base=PLANS_DATA.find(x=>x.id===pl.id); if(base){ pl.perks=base.perks; pl.visits=base.visits; }});
+        State.subscribers=Array.isArray(State.subscribers)?State.subscribers:[];
+        saveState=function(){try{localStorage.setItem('propdirect_99acres_state_v4',JSON.stringify(State));}catch(e){toast('Browser storage is full.');}updateAuthHeader();};
+
+        renderPropertyCard=function(p){
+          const saved=State.saved.includes(p.id);
+          return `<article class="glass-card rounded-2xl overflow-hidden flex flex-col property-card"><div class="relative aspect-[16/10]"><img loading="lazy" src="${pdGallery(p)[0]}" alt="${pdEsc(p.title)}" class="w-full h-full object-cover"><div class="absolute top-3 left-3 flex gap-1 flex-wrap"><span class="bg-navy-900/90 text-white text-[10px] px-2 py-1 rounded-full">${pdEsc(p.type)}</span><span class="bg-white text-slate-800 text-[10px] px-2 py-1 rounded-full">${p.purpose==='Rent'?'For Rent':p.purpose==='Commercial'?'Commercial':'For Sale'}</span>${p.isVerified?'<span class="badge-verified text-white text-[10px] px-2 py-1 rounded-full">Verified</span>':''}</div><button onclick="toggleSave(${p.id},event)" aria-label="Save property" class="absolute top-3 right-3 bg-white rounded-full w-9 h-9 text-rose-600"><i class="${saved?'fa-solid':'fa-regular'} fa-heart"></i></button></div><div class="p-5 flex-1 space-y-2"><div class="text-xl font-extrabold text-brand-500">${formatINR(Number(p.price))}${p.purpose==='Rent'?'<small class="text-xs"> / month</small>':''}</div><h3 class="font-bold text-sm">${pdEsc(p.title)}</h3><p class="text-xs text-slate-500">${pdEsc(p.locality)}, ${pdEsc(p.city)}</p><div class="flex gap-3 text-xs border-t pt-3"><span>${p.bedrooms||'—'} BHK</span><span>${p.bathrooms||'—'} Bath</span><span>${p.area} sqft</span></div></div><div class="p-5 pt-0 flex gap-2"><a href="#/p/${p.id}" class="flex-1 text-center py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">View Details</a><a href="#/book/${p.id}" class="py-2.5 px-4 rounded-xl bg-brand-accent text-white"><i class="fa-regular fa-calendar-check"></i></a></div></article>`;
+        };
+        applyMarketFilters=function(){
+          const v=id=>document.getElementById(id)?.value||'', q=v('fQuery').trim().toLowerCase(), type=v('fType'), bhk=Number(v('fBhk')||0), budget=v('fBudget'), status=v('fStatus'), purpose=v('fPurpose')||(State.searchMode==='Commercial'?'Commercial':State.searchMode);
+          let arr=State.properties.filter(p=>p.status!=='Inactive'&&(State.selectedCity==='All Cities'||p.city===State.selectedCity)&&(!q||[p.title,p.locality,p.city,p.type,p.description].join(' ').toLowerCase().includes(q))&&(!type||p.type===type)&&(!bhk||Number(p.bedrooms||0)>=bhk)&&(!budget||(budget==='50000000'?p.price>=30000000:p.price<=Number(budget)))&&(!status||p.constructionStatus===status)&&(!purpose||p.purpose===purpose));
+          if(v('fSort')==='low')arr.sort((a,b)=>a.price-b.price); if(v('fSort')==='high')arr.sort((a,b)=>b.price-a.price); if(v('fSort')==='area')arr.sort((a,b)=>b.area-a.area);
+          const count=document.getElementById('listingCount'); if(count)count.textContent=`${arr.length} properties found`;
+          const grid=document.getElementById('listingsGrid'); if(grid)grid.innerHTML=arr.map(renderPropertyCard).join('')||'<div class="col-span-full text-center py-12 text-sm text-slate-500">No matching properties. Try clearing filters.</div>';
+        };
+        executeHeroSearch=function(){
+          const q=document.getElementById('heroLocality')?.value||'', t=document.getElementById('heroType')?.value||'';
+          location.hash='#/listings'; setTimeout(()=>{if(document.getElementById('fQuery'))document.getElementById('fQuery').value=q;if(document.getElementById('fType'))document.getElementById('fType').value=t;if(document.getElementById('fPurpose'))document.getElementById('fPurpose').value=State.searchMode||'';applyMarketFilters();},0);
+        };
+        setSearchMode=function(m){State.searchMode=m;renderRoute();};
+        setHeaderCity=function(city){State.selectedCity=city;saveState();renderRoute();};
+        toggleSave=function(id,e){if(e)e.stopPropagation();const i=State.saved.indexOf(id);if(i<0)State.saved.push(id);else State.saved.splice(i,1);saveState();toast(i<0?'Property saved':'Removed from saved properties','success');renderRoute();};
+
+        submitPostProperty=function(e){
+          e.preventDefault();const g=id=>document.getElementById(id)?.value?.trim()||'',price=Number(g('ppPrice')),area=Number(g('ppArea')),phone=g('ppPhone');
+          if(price<=0||area<=0)return toast('Enter a valid property price and area.');
+          if(!/^[6-9]\d{9}$/.test(phone))return toast('Enter a valid 10-digit Indian mobile number.');
+          const p={id:Math.max(0,...State.properties.map(x=>Number(x.id)||0))+1,title:g('ppTitle'),purpose:g('ppPurpose'),type:g('ppType'),city:g('ppCity'),locality:g('ppLocality'),address:g('ppLocality')+', '+g('ppCity'),price,pricePerSqFt:Math.round(price/area),bedrooms:Number(g('ppBhk')),bathrooms:Number(g('ppBath')),area,hue:205,image:pdGallery({type:g('ppType')})[0],status:'Active',isVerified:false,isExclusive:false,reraApproved:false,constructionStatus:'Ready to Move',amenities:['Security','Power Backup'],description:g('ppDesc'),owner:{name:State.user||'Property Owner',phone:'+91 '+phone,email:g('ppEmail')},postedBy:State.userEmail||g('ppEmail')};
+          State.properties.unshift(p);saveState();closeModal();toast('Listing added locally. Verification is pending.','success');location.hash='#/listings';
+        };
+        renderDetail=function(id){
+          const p=State.properties.find(x=>x.id===Number(id));if(!p)return '<div class="py-12 text-center">Property not found. <a href="#/listings">Back to listings</a></div>';
+          const unlocked=pdPlanActive()&&!!(p.owner&&p.owner.phone),o=p.owner||{},phone=String(o.phone||'').replace(/\D/g,''),principal=p.price*.8,r=.085/12,n=240,emi=Math.round(principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+          return `<div class="max-w-5xl mx-auto space-y-6"><a href="#/listings" class="text-xs text-brand-accent font-bold">← Back to listings</a><h1 class="text-3xl font-extrabold">${pdEsc(p.title)}</h1><p class="text-sm text-slate-500">${pdEsc(p.locality)}, ${pdEsc(p.city)}</p><img src="${pdGallery(p)[0]}" alt="${pdEsc(p.title)}" class="w-full max-h-[460px] object-cover rounded-3xl"><div class="grid md:grid-cols-3 gap-6"><section class="md:col-span-2 glass-card rounded-2xl p-6 space-y-5"><div class="text-3xl font-extrabold text-brand-500">${formatINR(p.price)} ${p.purpose==='Rent'?'<small class="text-sm">/ month</small>':''}</div><p class="text-xs text-slate-500">₹${Number(p.pricePerSqFt||0).toLocaleString('en-IN')} per sqft</p><div class="grid grid-cols-3 gap-3 text-center text-sm"><div class="bg-slate-100 dark:bg-navy-900 p-3 rounded-xl">${p.bedrooms||'—'} BHK</div><div class="bg-slate-100 dark:bg-navy-900 p-3 rounded-xl">${p.area} sqft</div><div class="bg-slate-100 dark:bg-navy-900 p-3 rounded-xl">${p.bathrooms||'—'} Bath</div></div><div><b>Estimated EMI</b><p class="text-emerald-600 font-bold">₹${emi.toLocaleString('en-IN')}/month</p><small class="text-slate-500">Illustrative: 80% loan, 8.5%, 20 years</small></div><div><b>About property</b><p class="text-sm leading-7 mt-2">${pdEsc(p.description)}</p></div><div><b>Amenities</b><p class="text-sm mt-2">${(p.amenities||[]).map(pdEsc).join(' · ')}</p></div><div><b>Address</b><p class="text-sm">${pdEsc(p.address||p.locality+', '+p.city)}</p></div></section><aside class="glass-card rounded-2xl p-5 h-fit space-y-3"><b>Owner contact</b>${unlocked?`<p class="text-sm">${pdEsc(o.name||'Owner')}<br>${pdEsc(o.phone||'')}<br>${pdEsc(o.email||'')}</p><a class="block text-center p-3 rounded-xl bg-brand-500 text-white text-xs font-bold" href="tel:${pdEsc(phone)}">Call owner</a><a target="_blank" rel="noopener" class="block text-center p-3 rounded-xl bg-emerald-600 text-white text-xs font-bold" href="https://wa.me/${phone}?text=${encodeURIComponent('Interested in '+p.title)}">WhatsApp owner</a>`:'<p class="text-xs text-slate-500">'+pdLockMsg(p)+'</p><a href="#/plans" class="block text-center p-3 rounded-xl bg-brand-accent text-white text-xs font-bold">View plans</a>'}<a href="#/book/${p.id}" class="block text-center p-3 rounded-xl border border-brand-accent text-brand-accent text-xs font-bold">Schedule site visit</a></aside></div></div>`;
+        };
+        submitBooking=function(e,pid){
+          e.preventDefault();const date=document.getElementById('bDate').value,time=document.getElementById('bTime').value,name=document.getElementById('bName').value.trim(),mobile=document.getElementById('bMobile').value.trim();
+          if(date<pdToday())return toast('Select a future visit date.');if(!/^[6-9]\d{9}$/.test(mobile))return toast('Enter a valid 10-digit mobile number.');
+          const id='PD-'+Date.now().toString().slice(-8);State.appointments.unshift({id,pid:Number(pid),date,time,status:'Pending',name,mobile,visitors:1});saveState();location.hash='#/confirm/'+id;
+        };
+        renderConfirmation=function(id){const a=State.appointments.find(x=>x.id===id),p=a&&State.properties.find(x=>x.id===a.pid);return `<div class="max-w-md mx-auto py-10 text-center space-y-4"><div class="text-5xl text-emerald-600">✓</div><h1 class="text-2xl font-bold">Visit request submitted</h1><p class="text-sm text-slate-500">Owner confirmation is pending.</p><div class="glass-card rounded-2xl p-5 text-left text-sm space-y-2"><p><b>Request:</b> ${pdEsc(id)}</p><p><b>Property:</b> ${pdEsc(p?.title||'Property')}</p><p><b>Date:</b> ${pdEsc(a?.date||'')}</p><p><b>Time:</b> ${pdEsc(a?.time||'')}</p><p><b>Status:</b> ${pdEsc(a?.status||'Pending')}</p></div><a href="#/dashboard" class="inline-block bg-brand-accent text-white px-5 py-3 rounded-xl text-xs font-bold">My dashboard</a></div>`;};
+        submitLogin=function(e){e.preventDefault();const name=document.getElementById('lName').value.trim(),email=document.getElementById('lEmail').value.trim().toLowerCase();if(!name||!email)return toast('Enter name and email.');State.user=name;State.userEmail=email;saveState();toast('Signed in on this device.','success');location.hash='#/dashboard';};
+        selectPlan=function(id,pid){const p=State.plans.find(x=>x.id===id);openModal(`<div class="bg-white dark:bg-navy-900 p-7 rounded-2xl max-w-md w-full space-y-4"><div class="flex justify-between"><h2 class="text-xl font-bold">Membership checkout</h2><button onclick="closeModal()">✕</button></div><p class="text-sm">Selected: <b>${pdEsc(p?.name)}</b> — ₹${Number(p?.price||0).toLocaleString('en-IN')}</p><div class="bg-amber-50 text-amber-900 p-3 rounded-xl text-xs">Payment gateway is not connected. No payment has been taken and no paid membership has been activated.</div><p class="text-xs text-slate-500">Production launch requires server-side payment verification before contact details can be unlocked.</p><button onclick="closeModal()" class="w-full p-3 bg-slate-900 text-white rounded-xl">Close</button></div>`);};
+        subscribeAlerts=function(e){e.preventDefault();const email=e.target.querySelector('input[type=email]').value.trim().toLowerCase();if(!State.subscribers.includes(email))State.subscribers.push(email);saveState();toast('You are subscribed to market updates.','success');e.target.reset();};
+        updatePropStatus=function(id,v){const p=State.properties.find(x=>x.id===Number(id));if(p)p.status=v;saveState();renderRoute();};
+        updatePlanPrice=function(id,v){const p=State.plans.find(x=>x.id===id),n=Number(v);if(!p||n<0||!Number.isFinite(n))return toast('Invalid plan price.');p.price=n;saveState();toast('Plan price updated.');};
+        updateApptStatus=function(id,v){const a=State.appointments.find(x=>x.id===id);if(a)a.status=v;saveState();renderRoute();};
+        rescheduleAppt=function(id){const a=State.appointments.find(x=>x.id===id);if(!a)return;const d=new Date(a.date+'T12:00:00');d.setDate(d.getDate()+7);a.date=d.toISOString().slice(0,10);a.status='Pending';saveState();renderRoute();};
+        cancelAppt=function(id){const a=State.appointments.find(x=>x.id===id);if(a&&confirm('Cancel this visit?')){a.status='Cancelled';saveState();renderRoute();}};
+        deleteProperty=function(id){if(!confirm('Delete this listing?'))return;State.properties=State.properties.filter(p=>p.id!==Number(id));State.saved=State.saved.filter(x=>x!==Number(id));State.appointments=State.appointments.filter(a=>a.pid!==Number(id));saveState();renderRoute();};
+        editProperty=function(id){const p=State.properties.find(x=>x.id===Number(id));if(!p)return;openModal(`<div class="bg-white dark:bg-navy-900 p-6 rounded-2xl max-w-lg w-full"><h2 class="font-bold text-lg mb-3">Edit property</h2><form onsubmit="savePropertyEdit(event,${p.id})" class="space-y-3 text-xs"><label class="block">Title<input id="editTitle" required value="${pdEsc(p.title)}" class="w-full p-2 border rounded-lg dark:bg-navy-950"></label><label class="block">Price<input id="editPrice" type="number" min="1" required value="${p.price}" class="w-full p-2 border rounded-lg dark:bg-navy-950"></label><label class="block">Locality<input id="editLocality" required value="${pdEsc(p.locality)}" class="w-full p-2 border rounded-lg dark:bg-navy-950"></label><label class="block">Description<textarea id="editDesc" class="w-full p-2 border rounded-lg dark:bg-navy-950">${pdEsc(p.description)}</textarea></label><button class="w-full p-3 bg-brand-accent text-white rounded-lg">Save</button><button type="button" onclick="closeModal()" class="w-full p-2">Cancel</button></form></div>`);};
+        savePropertyEdit=function(e,id){e.preventDefault();const p=State.properties.find(x=>x.id===id);if(!p)return;p.title=document.getElementById('editTitle').value.trim();p.price=Number(document.getElementById('editPrice').value);p.locality=document.getElementById('editLocality').value.trim();p.description=document.getElementById('editDesc').value.trim();p.address=p.locality+', '+p.city;p.pricePerSqFt=Math.round(p.price/(p.area||1));saveState();closeModal();renderRoute();};
+        renderRoute=function(){
+          const app=document.getElementById('app');if(!app)return;const parts=(location.hash.slice(2)||'').split('/'),route=parts[0],param=parts[1];
+          document.querySelectorAll('.nav-link').forEach(a=>{const active=a.dataset.route===(route||'home');a.className=`nav-link py-1 hover:text-brand-accent transition-colors ${active?'text-brand-accent font-extrabold border-b-2 border-brand-accent':'text-slate-600 dark:text-slate-300'}`;});
+          if(route==='p'&&param)app.innerHTML=renderDetail(param);else if(route==='book'&&param)app.innerHTML=renderBooking(param);else if(route==='confirm'&&param)app.innerHTML=renderConfirmation(param);else if(Views[route]){app.innerHTML=Views[route]();if(route==='listings')applyMarketFilters();}else app.innerHTML=Views.home();
+          updateAuthHeader();const city=document.getElementById('headerCitySelect');if(city)city.value=State.selectedCity||'All Cities';window.scrollTo(0,0);
+        };
+        document.addEventListener('click',e=>{const m=document.getElementById('modalContainer');if(m&&e.target===m)closeModal();});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+        try{if(localStorage.getItem('propdirect_theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}
+
+        /* ===== PropDirect v2 — property marketplace completeness layer ===== */
+        State.recentlyViewed = Array.isArray(State.recentlyViewed) ? State.recentlyViewed : [];
+        State.compare = Array.isArray(State.compare) ? State.compare : [];
+
+        const PROJECTS_DATA = [
+          { id:'pr1', name:'Lodha Azure Towers', developer:'Lodha Group', city:'Mumbai', locality:'Thane West', priceFrom:9800000, config:'1,2,3 BHK', status:'Under Construction', possession:'Dec 2027', hue:205, rera:'P51700012345' },
+          { id:'pr2', name:'Prestige Lakeside Habitat', developer:'Prestige Estates', city:'Bengaluru', locality:'Whitefield', priceFrom:14500000, config:'2,3,4 BHK', status:'New Launch', possession:'Jun 2028', hue:150, rera:'PRM/KA/RERA/9988' },
+          { id:'pr3', name:'Godrej Green Vistas', developer:'Godrej Properties', city:'Pune', locality:'Hinjewadi', priceFrom:7200000, config:'1,2,3 BHK', status:'Under Construction', possession:'Mar 2027', hue:95, rera:'P52100027766' },
+          { id:'pr4', name:'DLF Privana', developer:'DLF Ltd', city:'Gurugram', locality:'Sector 76', priceFrom:28000000, config:'3,4 BHK', status:'New Launch', possession:'Dec 2028', hue:25, rera:'RC/REP/HARERA/GGM/771' },
+          { id:'pr5', name:'Sobha Dream Acres', developer:'Sobha Ltd', city:'Hyderabad', locality:'Kokapet', priceFrom:11200000, config:'2,3 BHK', status:'Ready to Move', possession:'Ready', hue:265, rera:'P02400003311' },
+          { id:'pr6', name:'Adani Shantigram', developer:'Adani Realty', city:'Ahmedabad', locality:'SG Highway', priceFrom:8600000, config:'2,3,4 BHK', status:'Under Construction', possession:'Sep 2027', hue:190, rera:'PR/GJ/AHMEDABAD/5521' }
+        ];
+
+        const FAQ_DATA = [
+          { q:'Is PropDirect really zero brokerage?', a:'Yes. You connect directly with verified owners. We never charge brokerage on any buy, sell or rent transaction.' },
+          { q:'How do I unlock an owner\u2019s contact details?', a:'Activate any Owner Pass from the Plans page. Once your plan is active, owner contact details and site visit booking are unlocked.' },
+          { q:'Are the listings verified?', a:'Listings marked with the green Verified badge have had ownership and RERA details checked by our team.' },
+          { q:'Can I schedule a site visit online?', a:'Yes. Site visit booking unlocks once you buy a membership plan. Then open any property, click Schedule Site Visit and pick a date and time slot. You can manage visits from My Workspace.' },
+          { q:'How is the EMI calculated?', a:'We use the standard reducing-balance formula. Open the EMI Calculator to adjust loan amount, interest rate and tenure.' }
+        ];
+        /* ----- Real property photography gallery ----- */
+        function pdGallery(p){
+          const photos = {
+            Apartment: [
+              'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85'
+            ],
+            Villa: [
+              'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85'
+            ],
+            House: [
+              'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85'
+            ],
+            Penthouse: [
+              'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85'
+            ],
+            Commercial: [
+              'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=85',
+              'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=85'
+            ]
+          };
+          const fallback = photos.Apartment;
+          const selected = photos[p.type] || fallback;
+          // A listing can optionally provide its own image/gallery URLs.
+          if (Array.isArray(p.images) && p.images.length) return p.images;
+          if (p.image) return [p.image, ...selected.slice(1)];
+          return selected;
+        }
+        /* ----- v2 property card: gallery, compare, RERA, quick meta ----- */
+        renderPropertyCard = function(p){
+          const saved = State.saved.includes(p.id);
+          const inCompare = State.compare.includes(p.id);
+          const img = pdGallery(p)[0];
+          const purposeLabel = p.purpose==='Rent'?'For Rent':p.purpose==='Commercial'?'Commercial':'For Sale';
+          return `<article class="glass-card rounded-2xl overflow-hidden flex flex-col property-card border border-slate-200 dark:border-slate-800">
+            <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden group">
+              <img loading="lazy" src="${img}" alt="${pdEsc(p.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1">
+                <span class="bg-navy-900/90 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">${pdEsc(p.type)}</span>
+                <span class="bg-white/95 text-slate-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full">${purposeLabel}</span>
+                ${p.isVerified?'<span class="badge-verified text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full"><i class="fa-solid fa-shield-check mr-1"></i>Verified</span>':''}
+                ${p.isExclusive?'<span class="badge-exclusive text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">0% Brokerage</span>':''}
+              </div>
+              <div class="absolute top-3 right-3 flex flex-col gap-2">
+                <button onclick="toggleSave(${p.id},event)" aria-label="Save" class="w-9 h-9 rounded-full bg-navy-900/80 backdrop-blur text-white flex items-center justify-center hover:bg-white hover:text-rose-500 ${saved?'text-rose-500 bg-white':''} transition-all"><i class="${saved?'fa-solid':'fa-regular'} fa-heart text-xs"></i></button>
+                <button onclick="toggleCompare(${p.id},event)" aria-label="Compare" class="w-9 h-9 rounded-full ${inCompare?'bg-brand-accent text-white':'bg-navy-900/80 text-white'} backdrop-blur flex items-center justify-center hover:bg-brand-accent transition-all" title="Add to compare"><i class="fa-solid fa-code-compare text-xs"></i></button>
+              </div>
+              ${p.reraApproved?'<span class="absolute bottom-3 left-3 bg-emerald-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded">RERA Approved</span>':''}
+            </div>
+            <div class="p-5 flex-1 space-y-2">
+              <div class="flex justify-between items-baseline">
+                <div class="text-xl font-display font-extrabold text-brand-500 dark:text-brand-accent">${formatINR(Number(p.price))}${p.purpose==='Rent'?'<span class="text-xs font-normal text-slate-400"> /mo</span>':''}</div>
+                <span class="text-[10px] text-slate-400 font-medium">₹${Number(p.pricePerSqFt||0).toLocaleString('en-IN')}/sq.ft</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white line-clamp-1 text-sm">${pdEsc(p.title)}</h3>
+              <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${pdEsc(p.locality)}, ${pdEsc(p.city)}</p>
+              <div class="flex items-center gap-3 text-xs font-semibold pt-2 text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800/60">
+                ${p.bedrooms?`<span><i class="fa-solid fa-bed text-brand-500 mr-1"></i>${p.bedrooms} BHK</span>`:''}
+                <span><i class="fa-solid fa-bath text-brand-500 mr-1"></i>${p.bathrooms||'—'} Bath</span>
+                <span><i class="fa-solid fa-ruler-combined text-brand-500 mr-1"></i>${p.area} sqft</span>
+              </div>
+              <p class="text-[10px] text-slate-400 pt-1"><i class="fa-regular fa-circle-user mr-1"></i>${pdEsc((p.owner&&p.owner.name)||'Owner')} · ${pdEsc(p.constructionStatus||'Ready to Move')}</p>
+            </div>
+            <div class="p-5 pt-0 flex gap-2">
+              <a href="#/p/${p.id}" class="flex-1 text-center py-2.5 rounded-xl font-bold text-xs bg-slate-900 dark:bg-slate-800 hover:bg-brand-500 text-white transition-colors">View Details</a>
+              ${!pdVisitLocked()?`<a href="#/book/${p.id}" class="py-2.5 px-3.5 rounded-xl font-bold text-xs bg-brand-accent/10 text-brand-accent hover:bg-brand-accent hover:text-white transition-colors" title="Book Site Visit"><i class="fa-regular fa-calendar-check text-sm"></i></a>`:`<button type="button" onclick="openPlanModal(${p.id})" class="py-2.5 px-3.5 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-400 hover:bg-brand-accent hover:text-white transition-colors" title="${pdPlanActive()?'Site visit limit reached. Upgrade your plan':'Buy a plan to unlock site visits'}"><i class="fa-solid fa-lock text-sm"></i></button>`}
+            </div>
+          </article>`;
+        };
+        /* ----- Compare feature ----- */
+        function toggleCompare(id, e){
+          if(e) e.stopPropagation();
+          id = Number(id);
+          const i = State.compare.indexOf(id);
+          if(i>-1){ State.compare.splice(i,1); }
+          else { if(State.compare.length>=3){ toast('You can compare up to 3 properties.'); return; } State.compare.push(id); }
+          saveState();
+          renderCompareTray();
+          renderRoute();
+        }
+        function clearCompare(){ State.compare=[]; saveState(); renderCompareTray(); renderRoute(); }
+        function renderCompareTray(){
+          const tray=document.getElementById('compareTray'); if(!tray) return;
+          const items=State.compare.map(id=>State.properties.find(p=>p.id===id)).filter(Boolean);
+          if(!items.length){ tray.classList.add('hidden'); tray.innerHTML=''; return; }
+          tray.classList.remove('hidden');
+          tray.innerHTML=`<div class="bg-navy-900 text-white border-t border-slate-700 shadow-2xl"><div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16 py-3 flex items-center gap-4">
+            <span class="text-xs font-bold hidden sm:block"><i class="fa-solid fa-code-compare text-brand-accent mr-1"></i>Compare (${items.length}/3)</span>
+            <div class="flex-1 flex gap-2 overflow-x-auto">${items.map(p=>`<div class="flex items-center gap-2 bg-navy-800 rounded-lg pl-2 pr-1 py-1 text-xs whitespace-nowrap"><span>${pdEsc(p.title.slice(0,22))}</span><button onclick="toggleCompare(${p.id})" class="w-5 h-5 rounded-full hover:bg-rose-500">×</button></div>`).join('')}</div>
+            <button onclick="openCompareModal()" class="bg-brand-accent hover:bg-brand-accentHover text-white text-xs font-bold px-4 py-2 rounded-xl">Compare</button>
+            <button onclick="clearCompare()" class="text-slate-400 hover:text-white text-xs">Clear</button>
+          </div></div>`;
+        }
+        function openCompareModal(){
+          const items=State.compare.map(id=>State.properties.find(p=>p.id===id)).filter(Boolean);
+          if(items.length<2){ toast('Add at least 2 properties to compare.'); return; }
+          const rows=[['Price',p=>formatINR(p.price)],['Price / sq.ft',p=>'₹'+Number(p.pricePerSqFt||0).toLocaleString('en-IN')],['Type',p=>pdEsc(p.type)],['Bedrooms',p=>(p.bedrooms||'—')+' BHK'],['Bathrooms',p=>p.bathrooms||'—'],['Area',p=>p.area+' sqft'],['City',p=>pdEsc(p.city)],['Locality',p=>pdEsc(p.locality)],['Status',p=>pdEsc(p.constructionStatus||'—')],['RERA',p=>p.reraApproved?'✓ Approved':'—'],['Verified',p=>p.isVerified?'✓ Yes':'No'],['Amenities',p=>(p.amenities||[]).map(pdEsc).join(', ')||'—']];
+          openModal(`<div class="bg-white dark:bg-navy-900 p-6 rounded-3xl max-w-4xl w-full space-y-4 border border-slate-200 dark:border-slate-800"><div class="flex justify-between items-center"><h2 class="text-xl font-display font-extrabold">Compare Properties</h2><button onclick="closeModal()" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><thead><tr><th class="p-2 text-left text-slate-400"></th>${items.map(p=>`<th class="p-2 text-left align-top"><img src="${pdGallery(p)[0]}" class="w-full h-20 object-cover rounded-lg mb-1"><div class="font-bold">${pdEsc(p.title)}</div></th>`).join('')}</tr></thead><tbody class="divide-y dark:divide-slate-800">${rows.map(r=>`<tr><td class="p-2 font-bold text-slate-500">${r[0]}</td>${items.map(p=>`<td class="p-2">${r[1](p)}</td>`).join('')}</tr>`).join('')}<tr><td class="p-2"></td>${items.map(p=>`<td class="p-2"><a href="#/p/${p.id}" onclick="closeModal()" class="inline-block bg-brand-500 text-white px-3 py-1.5 rounded-lg font-bold">View</a></td>`).join('')}</tr></tbody></table></div></div>`);
+        }
+        /* ----- EMI Calculator view ----- */
+        function pdComputeEmi(){
+          const amt=Number(document.getElementById('emiAmt')?.value||0);
+          const rate=Number(document.getElementById('emiRate')?.value||0);
+          const yrs=Number(document.getElementById('emiYears')?.value||0);
+          const r=rate/1200, n=yrs*12;
+          const emi = r>0 ? Math.round(amt*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)) : Math.round(amt/n||0);
+          const total=emi*n, interest=total-amt;
+          const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+          set('emiAmtLbl', formatINR(amt)); set('emiRateLbl', rate.toFixed(2)+'%'); set('emiYearsLbl', yrs+' yrs');
+          set('emiResult', '₹'+emi.toLocaleString('en-IN'));
+          set('emiPrincipal', formatINR(amt)); set('emiInterest', formatINR(interest)); set('emiTotal', formatINR(total));
+          const pPct=total?Math.round(amt/total*100):0;
+          const bar=document.getElementById('emiBar'); if(bar) bar.style.width=pPct+'%';
+          set('emiSplit', pPct+'% principal · '+(100-pPct)+'% interest');
+        }
+        Views.emi = () => {
+          setTimeout(pdComputeEmi,0);
+          return `<div class="max-w-6xl mx-auto space-y-6">
+            <div class="text-xs text-slate-400"><a href="#/" class="hover:text-brand-accent">Home</a> / <span class="text-slate-600 dark:text-slate-300">EMI Calculator</span></div>
+            <div><h1 class="text-3xl font-display font-extrabold">Home Loan EMI Calculator</h1><p class="text-xs text-slate-500">Estimate your monthly installment using the reducing-balance method.</p></div>
+            <div class="grid md:grid-cols-5 gap-6">
+              <div class="md:col-span-3 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+                <div><div class="flex justify-between text-xs font-bold mb-1"><span>Loan Amount</span><span id="emiAmtLbl" class="text-brand-500"></span></div><input id="emiAmt" type="range" min="500000" max="100000000" step="100000" value="8000000" oninput="pdComputeEmi()" class="w-full accent-brand-accent"></div>
+                <div><div class="flex justify-between text-xs font-bold mb-1"><span>Interest Rate (p.a.)</span><span id="emiRateLbl" class="text-brand-500"></span></div><input id="emiRate" type="range" min="5" max="15" step="0.05" value="8.5" oninput="pdComputeEmi()" class="w-full accent-brand-accent"></div>
+                <div><div class="flex justify-between text-xs font-bold mb-1"><span>Tenure</span><span id="emiYearsLbl" class="text-brand-500"></span></div><input id="emiYears" type="range" min="1" max="30" step="1" value="20" oninput="pdComputeEmi()" class="w-full accent-brand-accent"></div>
+                <div class="pt-2"><div class="h-3 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden"><div id="emiBar" class="h-full bg-brand-accent" style="width:0%"></div></div><p id="emiSplit" class="text-[10px] text-slate-400 mt-1"></p></div>
+              </div>
+              <div class="md:col-span-2 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 text-center">
+                <div><div class="text-xs text-slate-400 font-bold uppercase">Monthly EMI</div><div id="emiResult" class="text-4xl font-display font-extrabold text-brand-500 dark:text-brand-accent"></div></div>
+                <div class="space-y-2 text-xs text-left border-t pt-4 border-slate-200 dark:border-slate-800">
+                  <div class="flex justify-between"><span class="text-slate-500">Principal</span><span id="emiPrincipal" class="font-bold"></span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Total Interest</span><span id="emiInterest" class="font-bold"></span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Total Payable</span><span id="emiTotal" class="font-bold"></span></div>
+                </div>
+                <a href="#/listings" class="block bg-brand-accent hover:bg-brand-accentHover text-white text-xs font-bold py-2.5 rounded-xl">Browse properties</a>
+              </div>
+            </div>
+          </div>`;
+        };
+        /* ----- New Projects view ----- */
+        function pdProjectCard(pr){
+          const img=pdGallery({hue:pr.hue})[0];
+          const statusColor = pr.status==='Ready to Move'?'bg-emerald-600':pr.status==='New Launch'?'bg-brand-accent':'bg-brand-500';
+          return `<article class="glass-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="relative aspect-[16/9]"><img src="${img}" class="w-full h-full object-cover"><span class="absolute top-3 left-3 ${statusColor} text-white text-[10px] font-bold px-2.5 py-1 rounded-full">${pr.status}</span></div>
+            <div class="p-5 space-y-2 flex-1">
+              <h3 class="font-bold text-sm">${pdEsc(pr.name)}</h3>
+              <p class="text-[11px] text-slate-500"><i class="fa-solid fa-building text-brand-accent mr-1"></i>by ${pdEsc(pr.developer)}</p>
+              <p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${pdEsc(pr.locality)}, ${pdEsc(pr.city)}</p>
+              <div class="flex flex-wrap gap-2 text-[10px] pt-1"><span class="bg-slate-100 dark:bg-navy-900 px-2 py-0.5 rounded-full">${pr.config}</span><span class="bg-slate-100 dark:bg-navy-900 px-2 py-0.5 rounded-full">Possession: ${pr.possession}</span></div>
+              <div class="pt-2 border-t border-slate-100 dark:border-slate-800/60"><span class="text-[10px] text-slate-400">Starting from</span><div class="text-lg font-display font-extrabold text-brand-500 dark:text-brand-accent">${formatINR(pr.priceFrom)}</div></div>
+              <p class="text-[9px] text-slate-400">RERA: ${pdEsc(pr.rera)}</p>
+            </div>
+            <div class="p-5 pt-0"><button onclick="pdProjectEnquiry('${pr.id}')" class="w-full py-2.5 rounded-xl font-bold text-xs bg-brand-accent hover:bg-brand-accentHover text-white">Request Callback</button></div>
+          </article>`;
+        }
+        function pdProjectEnquiry(id){
+          const pr=PROJECTS_DATA.find(x=>x.id===id);
+          openModal(`<div class="bg-white dark:bg-navy-900 p-6 rounded-3xl max-w-md w-full space-y-4 border border-slate-200 dark:border-slate-800 text-xs"><div class="flex justify-between items-center"><h2 class="text-lg font-display font-extrabold">Enquire: ${pdEsc(pr?pr.name:'Project')}</h2><button onclick="closeModal()" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><form onsubmit="pdSubmitProjectEnquiry(event)" class="space-y-3"><div><label class="block font-bold mb-1">Name *</label><input required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950" value="${pdEsc(State.user||'')}"></div><div><label class="block font-bold mb-1">Mobile *</label><input required pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div><button class="w-full py-3 bg-brand-accent text-white font-extrabold rounded-xl">Request Callback</button></form></div>`);
+        }
+        function pdSubmitProjectEnquiry(e){ e.preventDefault(); closeModal(); toast('Callback request submitted! Our team will reach out.','success'); }
+        Views.projects = () => `<div class="space-y-6">
+          <div class="text-xs text-slate-400"><a href="#/" class="hover:text-brand-accent">Home</a> / <span class="text-slate-600 dark:text-slate-300">New Projects</span></div>
+          <div><h1 class="text-3xl font-display font-extrabold">New & Upcoming Projects</h1><p class="text-xs text-slate-500">Explore RERA-registered new launches from India\u2019s leading developers.</p></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${PROJECTS_DATA.filter(pr=>State.selectedCity==='All Cities'||pr.city===State.selectedCity).map(pdProjectCard).join('')||'<div class="col-span-full text-center py-12 text-xs text-slate-400">No projects in '+pdEsc(State.selectedCity)+'. <a href="#/" onclick="setHeaderCity(\'All Cities\')" class="text-brand-accent">View all cities</a></div>'}</div>
+        </div>`;
+        /* ----- Enhanced home view ----- */
+        Views.home = () => {
+          const city=State.selectedCity;
+          const feat=State.properties.filter(p=>city==='All Cities'||p.city===city).slice(0,6);
+          const recent=(State.recentlyViewed||[]).map(id=>State.properties.find(p=>p.id===id)).filter(Boolean).slice(0,3);
+          const localities=[...new Set(State.properties.map(p=>p.locality))].slice(0,8);
+          const testi=[{n:'Neha Kapoor',c:'Mumbai',t:'Found my 2BHK in Powai directly from the owner. Saved nearly ₹2 lakh in brokerage!'},{n:'Rahul Verma',c:'Pune',t:'Site visit scheduling was effortless and the owner details were exactly as listed.'},{n:'Ayesha Siddiqui',c:'Bengaluru',t:'The EMI calculator and RERA info helped me decide with full confidence.'}];
+          return `<div class="space-y-14">
+            <section class="rounded-3xl bg-navy-900 text-white p-8 sm:p-12 hero-gradient border border-slate-800 shadow-2xl space-y-6">
+              <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <button onclick="setSearchMode('Buy')" class="px-4 py-1.5 rounded-full ${State.searchMode==='Buy'?'bg-brand-accent text-white':'bg-slate-800 text-slate-300'}">Buy Properties</button>
+                <button onclick="setSearchMode('Rent')" class="px-4 py-1.5 rounded-full ${State.searchMode==='Rent'?'bg-brand-accent text-white':'bg-slate-800 text-slate-300'}">Rentals</button>
+                <button onclick="setSearchMode('Commercial')" class="px-4 py-1.5 rounded-full ${State.searchMode==='Commercial'?'bg-brand-accent text-white':'bg-slate-800 text-slate-300'}">Commercial</button>
+              </div>
+              <h1 class="text-3xl sm:text-5xl font-display font-extrabold max-w-3xl leading-tight">Find your dream property in <span class="text-brand-accent">${city}</span></h1>
+              <div class="bg-white dark:bg-navy-950 p-3 rounded-2xl flex flex-col md:flex-row gap-2 text-slate-800 dark:text-white shadow-xl border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2 px-3 flex-1 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800"><i class="fa-solid fa-magnifying-glass text-slate-400"></i><input id="heroLocality" placeholder="Search locality or property title..." class="w-full py-2.5 text-xs bg-transparent border-0 focus:outline-none"></div>
+                <select id="heroType" class="px-3 py-2.5 text-xs bg-transparent border-0 focus:outline-none dark:bg-navy-950"><option value="">All Types</option><option>Apartment</option><option>Villa</option><option>House</option><option>Penthouse</option><option>Commercial</option></select>
+                <button onclick="executeHeroSearch()" class="bg-brand-accent hover:bg-brand-accentHover text-white px-8 py-3 rounded-xl font-bold text-xs transition-colors">Search Properties</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+                <div><div class="text-2xl font-display font-extrabold text-brand-accent">${State.properties.length}+</div><div class="text-[11px] text-slate-400">Live Listings</div></div>
+                <div><div class="text-2xl font-display font-extrabold text-brand-accent">7</div><div class="text-[11px] text-slate-400">Metro Cities</div></div>
+                <div><div class="text-2xl font-display font-extrabold text-brand-accent">0%</div><div class="text-[11px] text-slate-400">Brokerage</div></div>
+                <div><div class="text-2xl font-display font-extrabold text-brand-accent">${PROJECTS_DATA.length}</div><div class="text-[11px] text-slate-400">New Projects</div></div>
+              </div>
+            </section>
+            ${recent.length?`<section class="space-y-4"><h2 class="text-xl font-display font-extrabold">Recently Viewed</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-6">${recent.map(renderPropertyCard).join('')}</div></section>`:''}
+            <section class="space-y-6"><div class="flex justify-between items-center"><div><h2 class="text-2xl font-display font-extrabold">Top Verified Listings</h2><p class="text-xs text-slate-500">Handpicked direct owner properties in ${city}</p></div><a href="#/listings" class="text-xs font-bold text-brand-accent hover:underline">Explore All &rarr;</a></div><div class="grid grid-cols-1 md:grid-cols-3 gap-6">${feat.map(renderPropertyCard).join('')||'<p class="text-xs text-slate-400 col-span-full text-center py-8">No listings in this city yet.</p>'}</div></section>
+            <section class="space-y-6"><div class="flex justify-between items-center"><h2 class="text-2xl font-display font-extrabold">New Launch Projects</h2><a href="#/projects" class="text-xs font-bold text-brand-accent hover:underline">View All &rarr;</a></div><div class="grid grid-cols-1 md:grid-cols-3 gap-6">${PROJECTS_DATA.slice(0,3).map(pdProjectCard).join('')}</div></section>
+            <section class="space-y-4"><h2 class="text-2xl font-display font-extrabold">Popular Localities</h2><div class="flex flex-wrap gap-2">${localities.map(l=>`<button onclick="pdSearchLocality('${pdEsc(l)}')" class="px-4 py-2 rounded-full glass-card border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:border-brand-accent hover:text-brand-accent transition-colors"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${pdEsc(l)}</button>`).join('')}</div></section>
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"><div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-halved"></i></div><h3 class="font-bold text-sm">0% Brokerage Guarantee</h3><p class="text-xs text-slate-500">Connect directly with verified owners and eliminate middleman commissions.</p></div>
+              <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"><div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-lg"><i class="fa-solid fa-calendar-check"></i></div><h3 class="font-bold text-sm">Instant Site Visit Schedule</h3><p class="text-xs text-slate-500">Pick inspection slots and visit with verified owner confirmation.</p></div>
+              <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"><div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-calculator"></i></div><h3 class="font-bold text-sm">RERA & Financial Tools</h3><p class="text-xs text-slate-500">Check RERA approvals and calculate EMIs before you commit.</p></div>
+            </section>
+            <section class="space-y-6"><h2 class="text-2xl font-display font-extrabold text-center">What Our Users Say</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-6">${testi.map(t=>`<div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3"><div class="text-brand-accent">${'★'.repeat(5)}</div><p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">“${t.t}”</p><div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/60"><div class="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center text-xs font-bold">${t.n[0]}</div><div><div class="text-xs font-bold">${t.n}</div><div class="text-[10px] text-slate-400">${t.c}</div></div></div></div>`).join('')}</div></section>
+            <section class="space-y-4"><h2 class="text-2xl font-display font-extrabold">Frequently Asked Questions</h2><div class="space-y-2">${FAQ_DATA.map((f,i)=>`<div class="glass-card rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"><button onclick="pdToggleFaq(${i})" class="w-full flex justify-between items-center p-4 text-left text-sm font-bold"><span>${pdEsc(f.q)}</span><i id="faqIcon${i}" class="fa-solid fa-chevron-down text-xs text-brand-accent transition-transform"></i></button><div id="faqBody${i}" class="hidden px-4 pb-4 text-xs text-slate-500 leading-relaxed">${pdEsc(f.a)}</div></div>`).join('')}</div></section>
+          </div>`;
+        };
+        function pdToggleFaq(i){ const b=document.getElementById('faqBody'+i),ic=document.getElementById('faqIcon'+i); if(!b)return; b.classList.toggle('hidden'); if(ic)ic.classList.toggle('rotate-180'); }
+        function pdSearchLocality(l){ location.hash='#/listings'; setTimeout(()=>{const q=document.getElementById('fQuery'); if(q){q.value=l; applyMarketFilters();}},40); }
+        /* ----- v2 detail: gallery, breadcrumbs, similar, insights ----- */
+        function pdSetHeroImg(src, el){ const h=document.getElementById('detailHeroImg'); if(h)h.src=src; document.querySelectorAll('.pd-thumb').forEach(t=>t.classList.remove('ring-2','ring-brand-accent')); if(el)el.classList.add('ring-2','ring-brand-accent'); }
+        renderDetail = function(id){
+          const p=State.properties.find(x=>x.id===Number(id));
+          if(!p) return '<div class="py-12 text-center text-xs text-slate-400">Property not found. <a href="#/listings" class="text-brand-accent">Return to listings</a></div>';
+          State.recentlyViewed=[p.id,...(State.recentlyViewed||[]).filter(x=>x!==p.id)].slice(0,6); saveState();
+          const unlocked=pdPlanActive(), o=p.owner||{}, phone=String(o.phone||'').replace(/\D/g,'');
+          const principal=p.price*.8, r=.085/12, n=240, emi=Math.round(principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));
+          const imgs=pdGallery(p);
+          const similar=State.properties.filter(x=>x.id!==p.id&&(x.city===p.city||x.type===p.type)).slice(0,3);
+          const avg=Math.round(State.properties.filter(x=>x.city===p.city&&x.pricePerSqFt).reduce((s,x,_,a)=>s+x.pricePerSqFt/a.length,0))||p.pricePerSqFt;
+          const diff=Math.round((p.pricePerSqFt-avg)/avg*100);
+          return `<div class="space-y-8 w-full">
+            <div class="text-xs text-slate-400"><a href="#/" class="hover:text-brand-accent">Home</a> / <a href="#/listings" class="hover:text-brand-accent">${pdEsc(p.city)}</a> / <span class="text-slate-600 dark:text-slate-300">${pdEsc(p.title)}</span></div>
+            <div class="space-y-2"><div class="flex flex-wrap gap-2 text-xs font-bold"><span class="bg-brand-500 text-white px-2.5 py-0.5 rounded-full">${pdEsc(p.type)}</span>${p.isVerified?'<span class="badge-verified text-white px-2.5 py-0.5 rounded-full">RERA Approved & Verified</span>':''}<span class="bg-slate-100 dark:bg-navy-800 px-2.5 py-0.5 rounded-full">${pdEsc(p.constructionStatus||'')}</span></div><h1 class="text-3xl font-display font-extrabold">${pdEsc(p.title)}</h1><p class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${pdEsc(p.locality)}, ${pdEsc(p.city)}</p></div>
+            <div class="space-y-3"><div class="aspect-[16/9] max-h-[620px] w-full rounded-3xl overflow-hidden bg-slate-900"><img id="detailHeroImg" src="${imgs[0]}" class="w-full h-full object-cover"></div><div class="grid grid-cols-4 gap-3">${imgs.map((src,i)=>`<button onclick="pdSetHeroImg('${src}',this)" class="pd-thumb aspect-[4/3] rounded-xl overflow-hidden ${i===0?'ring-2 ring-brand-accent':''}"><img src="${src}" class="w-full h-full object-cover"></button>`).join('')}</div></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+              <div class="md:col-span-2 space-y-6"><div class="glass-card p-6 rounded-2xl border space-y-4">
+                <div class="flex justify-between items-baseline border-b pb-4 border-slate-200 dark:border-slate-800"><div><div class="text-3xl font-display font-extrabold text-brand-500 dark:text-brand-accent">${formatINR(p.price)}${p.purpose==='Rent'?'<span class="text-sm"> /mo</span>':''}</div><div class="text-xs text-slate-400">₹${Number(p.pricePerSqFt||0).toLocaleString('en-IN')} per sq.ft</div></div><div class="text-right"><div class="text-xs font-bold text-slate-500">Est. EMI</div><div class="text-sm font-bold text-emerald-600">₹${emi.toLocaleString('en-IN')}/mo</div></div></div>
+                <div class="grid grid-cols-3 gap-4 text-xs font-semibold text-center py-2"><div class="p-3 rounded-xl bg-slate-100 dark:bg-navy-900"><div class="text-slate-400 text-[10px]">Bedrooms</div><div class="font-bold text-sm">${p.bedrooms||'N/A'} BHK</div></div><div class="p-3 rounded-xl bg-slate-100 dark:bg-navy-900"><div class="text-slate-400 text-[10px]">Super Area</div><div class="font-bold text-sm">${p.area} sqft</div></div><div class="p-3 rounded-xl bg-slate-100 dark:bg-navy-900"><div class="text-slate-400 text-[10px]">Bathrooms</div><div class="font-bold text-sm">${p.bathrooms||'—'}</div></div></div>
+                <div class="space-y-2"><h3 class="font-bold text-sm">Property Overview</h3><p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${pdEsc(p.description)}</p></div>
+                <div class="space-y-2"><h3 class="font-bold text-sm">Amenities</h3><div class="flex flex-wrap gap-2">${(p.amenities||[]).map(a=>`<span class="px-3 py-1 bg-slate-100 dark:bg-navy-900 border rounded-full text-xs font-medium">${pdEsc(a)}</span>`).join('')}</div></div>
+                <div class="space-y-2"><h3 class="font-bold text-sm">Locality Price Insight</h3><div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-navy-900 p-3 rounded-xl">Avg rate in ${pdEsc(p.city)}: <b>₹${avg.toLocaleString('en-IN')}/sq.ft</b>. This property is <b class="${diff<=0?'text-emerald-600':'text-rose-500'}">${diff<=0?Math.abs(diff)+'% below':diff+'% above'}</b> the city average.</div></div>
+                <div class="space-y-2"><h3 class="font-bold text-sm">Street Address</h3><p class="text-xs ${unlocked?'':'blur-lock'} text-slate-600 dark:text-slate-300">${unlocked?pdEsc(p.address||(p.locality+', '+p.city)):'Demo Street Address Hidden, Locality, City 000000'}</p></div>
+              </div></div>
+              <div class="space-y-4 md:sticky md:top-28"><div class="glass-card p-6 rounded-2xl border space-y-4"><h3 class="font-bold text-sm">Verified Owner Contact</h3>${unlocked?`<div class="text-xs space-y-2 border-b pb-4 border-slate-200 dark:border-slate-800"><div class="font-bold text-sm">${pdEsc(o.name||'Owner')}</div><p><i class="fa-solid fa-phone text-brand-accent mr-2"></i>${pdEsc(o.phone||'')}</p><p><i class="fa-solid fa-envelope text-brand-accent mr-2"></i>${pdEsc(o.email||'')}</p></div><a href="tel:${phone}" class="block text-center py-2.5 bg-slate-900 dark:bg-slate-800 text-white font-bold rounded-xl text-xs">Call Owner</a><a target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent('Interested in '+p.title)}" class="block text-center py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs">WhatsApp Owner</a>`:`<div class="space-y-3"><div class="text-xs space-y-1 blur-lock"><div class="font-bold">Owner Mobile Hidden</div><p>+91 9XXXX XXXXX</p></div><button onclick="openPlanModal(${p.id})" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl text-xs">Unlock Phone & Address</button></div>`}${!pdVisitLocked()?`<a href="#/book/${p.id}" class="block text-center py-2.5 bg-brand-accent/10 text-brand-accent hover:bg-brand-accent hover:text-white font-bold rounded-xl text-xs transition-colors">Schedule Site Visit</a>`:`<button type="button" onclick="openPlanModal(${p.id})" class="w-full py-2.5 border border-dashed border-slate-300 dark:border-slate-600 text-slate-500 hover:border-brand-accent hover:text-brand-accent font-bold rounded-xl text-xs transition-colors"><i class="fa-solid fa-lock mr-1.5"></i>Schedule Site Visit</button><p class="text-[10px] text-slate-400 text-center">${pdVisitLockMsg()}</p>`}</div></div>
+            </div>
+            ${similar.length?`<section class="space-y-4"><h2 class="text-xl font-display font-extrabold">Similar Properties</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-6">${similar.map(renderPropertyCard).join('')}</div></section>`:''}
+          </div>`;
+        };
+        /* ----- Listings pagination + final route wiring ----- */
+        let pdListingLimit = 6;
+        function pdLoadMore(){ pdListingLimit += 6; applyMarketFilters(); }
+        applyMarketFilters = function(){
+          const v=id=>document.getElementById(id)?.value||'';
+          const q=v('fQuery').toLowerCase(), type=v('fType'), bhk=parseInt(v('fBhk')||'0'), budget=v('fBudget'), status=v('fStatus'), purpose=v('fPurpose'), sort=v('fSort');
+          let arr=State.properties.filter(p=>(State.selectedCity==='All Cities'||p.city===State.selectedCity)&&(!q||[p.title,p.locality,p.city,p.type,p.description].join(' ').toLowerCase().includes(q))&&(!type||p.type===type)&&(!bhk||Number(p.bedrooms||0)>=bhk)&&(!budget||(budget==='50000000'?p.price>=30000000:p.price<=Number(budget)))&&(!status||p.constructionStatus===status)&&(!purpose||p.purpose===purpose));
+          if(sort==='low')arr.sort((a,b)=>a.price-b.price); if(sort==='high')arr.sort((a,b)=>b.price-a.price); if(sort==='area')arr.sort((a,b)=>b.area-a.area);
+          const total=arr.length, shown=arr.slice(0,pdListingLimit);
+          const count=document.getElementById('listingCount'); if(count)count.textContent=`Showing ${shown.length} of ${total} properties`;
+          const grid=document.getElementById('listingsGrid'); if(grid)grid.innerHTML=shown.map(renderPropertyCard).join('')||'<div class="col-span-full text-center py-12 text-sm text-slate-500">No matching properties. Try clearing filters.</div>';
+          const more=document.getElementById('loadMoreWrap'); if(more)more.innerHTML = total>pdListingLimit ? '<button onclick="pdLoadMore()" class="px-6 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold hover:bg-brand-500 transition-colors">Load more properties</button>' : '';
+        };
+        const _pdViewsListings = Views.listings;
+        renderRoute = function(){
+          const app=document.getElementById('app'); if(!app) return;
+          const parts=(location.hash.slice(2)||'').split('/'), route=parts[0], param=parts[1];
+          document.querySelectorAll('.nav-link').forEach(a=>{const active=a.dataset.route===(route||'home');a.className=`nav-link py-1 hover:text-brand-accent transition-colors ${active?'text-brand-accent font-extrabold border-b-2 border-brand-accent':'text-slate-600 dark:text-slate-300'}`;});
+          if(route==='listings') pdListingLimit=6;
+          if(route==='p'&&param)app.innerHTML=renderDetail(param);
+          else if(route==='book'&&param)app.innerHTML=renderBooking(param);
+          else if(route==='confirm'&&param)app.innerHTML=renderConfirmation(param);
+          else if(Views[route]){app.innerHTML=Views[route]();if(route==='listings'){app.insertAdjacentHTML('beforeend','<div id="loadMoreWrap" class="text-center mt-6"></div>');applyMarketFilters();}}
+          else app.innerHTML=Views.home();
+          updateAuthHeader();
+          const city=document.getElementById('headerCitySelect'); if(city){ const have=new Set([...city.options].map(o=>o.value)); (State.properties||[]).forEach(pp=>{ if(pp.city && !have.has(pp.city)){ city.add(new Option(pp.city,pp.city)); have.add(pp.city); } }); city.value=State.selectedCity||'All Cities'; }
+          renderCompareTray();
+          window.scrollTo(0,0);
+        };
+        /* ===== Membership payment (simulated gateway) ===== */
+        let pdPending = null;      // {id, pid}
+        let pdPayMethod = 'card';
+        function pdMoney(v){ return '₹' + Number(v||0).toLocaleString('en-IN'); }
+        function pdPlanAmounts(plan){ const base=Number(plan.price||0); const gst=Math.round(base*0.18); return {base, gst, total:base+gst}; }
+        selectPlan = function(id, pid){
+          const plan = State.plans.find(x=>x.id===id);
+          if(!plan){ toast('Plan not found.'); return; }
+          pdPending = { id:plan.id, pid:(pid&&pid!=='null')?pid:null };
+          pdPayMethod = 'card';
+          openModal(pdCheckoutHTML(plan));
+        };
+        function pdCheckoutHTML(plan){
+          const a = pdPlanAmounts(plan);
+          return `<div class="bg-white dark:bg-navy-900 rounded-3xl max-w-lg w-full border border-slate-200 dark:border-slate-800 overflow-hidden text-xs">
+            <div class="bg-gradient-to-r from-brand-700 to-brand-500 text-white p-5 flex justify-between items-center">
+              <div><h2 class="text-lg font-display font-extrabold">Secure Checkout</h2><p class="text-white/80 text-[11px]"><i class="fa-solid fa-lock mr-1"></i>Secure payment</p></div>
+              <button onclick="closeModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-5">
+              <div class="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+                <div class="flex justify-between"><span class="font-bold">${pdEsc(plan.name)}</span><span class="text-slate-500">${plan.days} days</span></div>
+                <div class="flex justify-between text-slate-500"><span>Plan price</span><span>${pdMoney(a.base)}</span></div>
+                <div class="flex justify-between text-slate-500"><span>GST (18%)</span><span>${pdMoney(a.gst)}</span></div>
+                <div class="flex justify-between font-extrabold text-sm border-t border-slate-200 dark:border-slate-800 pt-2"><span>Total payable</span><span class="text-brand-500 dark:text-brand-accent">${pdMoney(a.total)}</span></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                ${['card','upi','netbanking'].map(m=>`<button id="payTab_${m}" type="button" onclick="pdSetPayMethod('${m}')" class="py-2 rounded-xl font-bold border ${pdPayMethod===m?'bg-brand-accent text-white border-brand-accent':'border-slate-200 dark:border-slate-700 text-slate-500'}">${m==='card'?'<i class="fa-regular fa-credit-card mr-1"></i>Card':m==='upi'?'<i class="fa-solid fa-mobile-screen mr-1"></i>UPI':'<i class="fa-solid fa-building-columns mr-1"></i>Netbanking'}</button>`).join('')}
+              </div>
+              <form onsubmit="pdProcessPayment(event)" class="space-y-3">
+                <div id="payFields">${pdPayFields(pdPayMethod)}</div>
+                <button type="submit" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl shadow-lg transition-colors"><i class="fa-solid fa-lock mr-1"></i>Pay ${pdMoney(a.total)}</button>
+              </form>
+            </div>
+          </div>`;
+        }
+        function pdPayFields(m){
+          if(m==='upi') return `<label class="block font-bold mb-1">UPI ID *</label><input id="payUpi" required placeholder="yourname@okbank" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"><p class="text-[10px] text-slate-400 mt-1">A collect request will be sent to your UPI app.</p>`;
+          if(m==='netbanking') return `<label class="block font-bold mb-1">Select Bank *</label><select id="payBank" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"><option value="">Choose your bank</option><option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option><option>Axis Bank</option><option>Kotak Mahindra</option><option>Punjab National Bank</option></select>`;
+          return `<div class="space-y-3">
+            <div><label class="block font-bold mb-1">Name on Card *</label><input id="payName" required value="${pdEsc(State.user||'')}" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"></div>
+            <div><label class="block font-bold mb-1">Card Number *</label><input id="payCard" required inputmode="numeric" maxlength="19" oninput="this.value=this.value.replace(/[^0-9 ]/g,'')" placeholder="4111 1111 1111 1111" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"></div>
+            <div class="grid grid-cols-2 gap-3"><div><label class="block font-bold mb-1">Expiry (MM/YY) *</label><input id="payExp" required maxlength="5" placeholder="08/28" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"></div><div><label class="block font-bold mb-1">CVV *</label><input id="payCvv" required inputmode="numeric" maxlength="4" type="password" placeholder="•••" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950 dark:border-slate-700"></div></div>
+          </div>`;
+        }
+        function pdSetPayMethod(m){
+          pdPayMethod = m;
+          const f=document.getElementById('payFields'); if(f) f.innerHTML=pdPayFields(m);
+          ['card','upi','netbanking'].forEach(x=>{const t=document.getElementById('payTab_'+x); if(t) t.className=`py-2 rounded-xl font-bold border ${m===x?'bg-brand-accent text-white border-brand-accent':'border-slate-200 dark:border-slate-700 text-slate-500'}`;});
+        }
+        function pdProcessPayment(e){
+          e.preventDefault();
+          if(pdPayMethod==='card'){
+            const num=(document.getElementById('payCard').value||'').replace(/\s/g,'');
+            const exp=document.getElementById('payExp').value||'';
+            const cvv=document.getElementById('payCvv').value||'';
+            const name=(document.getElementById('payName').value||'').trim();
+            if(!name) return toast('Enter the name on card.');
+            if(!/^\d{15,16}$/.test(num)) return toast('Enter a valid 15\u201316 digit card number.');
+            const em=exp.match(/^(\d{2})\/(\d{2})$/);
+            if(!em || Number(em[1])<1 || Number(em[1])>12) return toast('Enter a valid expiry as MM/YY.');
+            if(!/^\d{3,4}$/.test(cvv)) return toast('Enter a valid CVV.');
+          } else if(pdPayMethod==='upi'){
+            const vpa=(document.getElementById('payUpi').value||'').trim();
+            if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(vpa)) return toast('Enter a valid UPI ID (e.g. name@okbank).');
+          } else {
+            if(!document.getElementById('payBank').value) return toast('Please select your bank.');
+          }
+          const plan = State.plans.find(x=>x.id===(pdPending&&pdPending.id));
+          if(!plan){ toast('Session expired, please retry.'); closeModal(); return; }
+          pdPaymentProcessing(plan);
+        }
+        function pdPaymentProcessing(plan){
+          openModal(`<div class="bg-white dark:bg-navy-900 rounded-3xl max-w-sm w-full border border-slate-200 dark:border-slate-800 p-10 text-center space-y-4"><div class="w-14 h-14 mx-auto border-4 border-slate-200 dark:border-slate-700 border-t-brand-accent rounded-full animate-spin"></div><h2 class="text-sm font-display font-extrabold">Processing payment…</h2><p class="text-xs text-slate-500">Please do not close or refresh this window.</p></div>`);
+          setTimeout(()=>pdPaymentSuccess(plan), 1900);
+        }
+        function pdPaymentSuccess(plan){
+          const a = pdPlanAmounts(plan);
+          const txn = 'PAY-' + Date.now().toString().slice(-10);
+          const d = new Date(); d.setDate(d.getDate() + (plan.days||30));
+          State.userPlan = plan.id;
+          State.planExp = d.toISOString().slice(0,10);
+          State.planTxn = txn;
+          if(!State.user) State.user = 'Aarav Mehta';
+          State.payments = Array.isArray(State.payments)?State.payments:[];
+          State.payments.unshift({ txn, plan:plan.name, amount:a.total, method:pdPayMethod, date:pdToday() });
+          saveState();
+          const pid = pdPending && pdPending.pid;
+          openModal(`<div class="bg-white dark:bg-navy-900 rounded-3xl max-w-sm w-full border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-3xl"><i class="fa-solid fa-circle-check"></i></div>
+            <h2 class="text-xl font-display font-extrabold">Payment Successful</h2>
+            <p class="text-xs text-slate-500">Your <b>${pdEsc(plan.name)}</b> is now active. All verified owner contacts & addresses are unlocked.</p>
+            <div class="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-4 text-left text-xs space-y-1.5">
+              <div class="flex justify-between"><span class="text-slate-500">Amount paid</span><span class="font-bold">${pdMoney(a.total)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Method</span><span class="font-bold capitalize">${pdPayMethod}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Transaction ID</span><span class="font-mono">${txn}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Valid until</span><span class="font-bold">${State.planExp}</span></div>
+            </div>
+            <button onclick="pdFinishPayment(${pid?("'"+pid+"'"):'null'})" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl">${pid?'View Unlocked Property':'Go to My Workspace'}</button>
+          </div>`);
+          toast('Membership activated successfully!', 'success');
+          pdPending = null;
+        }
+        function pdFinishPayment(pid){
+          closeModal();
+          location.hash = pid ? ('#/p/'+pid) : '#/dashboard';
+          renderRoute();
+        }
+        
+        /* ===== Site visit booking: unlocked only with an active membership plan ===== */
+        /* ===== Visit limits per plan ===== */
+        function pdPlanKey(){ return State.planTxn || (State.userPlan + '|' + State.planExp); }
+        function pdVisitLimit(){ if(State.sub) return (typeof State.sub.visitLimit === 'number') ? State.sub.visitLimit : Infinity; const pl = State.plans.find(x => x.id === State.userPlan); return (pl && typeof pl.visits === 'number') ? pl.visits : Infinity; }
+        function pdVisitsUsed(){ if(State.sub) return State.sub.visitsUsed || 0; const k = pdPlanKey(); return State.appointments.filter(a => a.planKey === k && a.status !== 'Cancelled').length; }
+        function pdVisitsLeft(){ return pdPlanActive() ? pdVisitLimit() - pdVisitsUsed() : 0; }
+        function pdVisitLocked(){ return pdVisitsLeft() <= 0; }
+        function pdVisitLockMsg(){
+          if(!pdPlanActive()) return 'Site visit booking unlocks after you buy a membership plan.';
+          return 'You have used all ' + pdVisitLimit() + ' site visits in your plan. Upgrade your plan to book more.';
+        }
+        const _pdSubmitBookingOrig = submitBooking;
+        submitBooking = function(e, pid){
+          if(!pdPlanActive()){
+            if(e && e.preventDefault) e.preventDefault();
+            toast('Site visit booking unlocks after you buy a membership plan.');
+            location.hash = '#/plans';
+            return;
+          }
+          if(pdVisitsLeft() <= 0){
+            if(e && e.preventDefault) e.preventDefault();
+            toast(pdVisitLockMsg());
+            location.hash = '#/plans';
+            return;
+          }
+          const before = State.appointments.length;
+          const res = _pdSubmitBookingOrig(e, pid);
+          if(State.appointments.length > before){ State.appointments[0].planKey = pdPlanKey(); saveState(); }
+          return res;
+        };
+        renderBooking = function(id){
+          const p = State.properties.find(x => x.id === Number(id));
+          if(!p) return '<div class="py-12 text-center text-xs text-slate-400">Property not found. <a href="#/listings" class="text-brand-accent">Back to listings</a></div>';
+          const img = pdGallery(p)[0];
+          const summary = `<aside class="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden h-fit">
+              <img src="${img}" alt="${pdEsc(p.title)}" class="w-full aspect-[16/10] object-cover">
+              <div class="p-5 space-y-2 text-xs">
+                <div class="text-xl font-display font-extrabold text-brand-500 dark:text-brand-accent">${formatINR(Number(p.price))}${p.purpose==='Rent'?'<span class="text-xs font-normal text-slate-400"> /mo</span>':''}</div>
+                <h2 class="font-bold text-sm">${pdEsc(p.title)}</h2>
+                <p class="text-slate-500"><i class="fa-solid fa-location-dot text-brand-accent mr-1"></i>${pdEsc(p.locality)}, ${pdEsc(p.city)}</p>
+                <div class="flex items-center gap-3 font-semibold pt-2 border-t border-slate-100 dark:border-slate-800/60 text-slate-600 dark:text-slate-300">
+                  ${p.bedrooms?`<span><i class="fa-solid fa-bed text-brand-500 mr-1"></i>${p.bedrooms} BHK</span>`:''}
+                  <span><i class="fa-solid fa-bath text-brand-500 mr-1"></i>${p.bathrooms||'—'} Bath</span>
+                  <span><i class="fa-solid fa-ruler-combined text-brand-500 mr-1"></i>${p.area} sqft</span>
+                </div>
+              </div>
+            </aside>`;
+          if(pdVisitLocked()){
+            return `<div class="max-w-5xl mx-auto space-y-6 py-4">
+              <a href="#/p/${p.id}" class="text-xs text-brand-accent font-bold">← Back to property</a>
+              <h1 class="text-2xl font-display font-extrabold">Schedule Inspection Visit</h1>
+              <div class="grid md:grid-cols-2 gap-8 items-start">
+                ${summary}
+                <div class="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4">
+                  <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-lock"></i></div>
+                  <h2 class="text-lg font-display font-extrabold">${pdPlanActive()?'Site Visit Limit Reached':'Site Visit Booking is Locked'}</h2>
+                  <p class="text-xs text-slate-500 leading-relaxed">${pdVisitLockMsg()}</p>
+                  <button type="button" onclick="openPlanModal(${p.id})" class="w-full py-3 bg-brand-accent hover:bg-brand-accentHover text-white font-extrabold rounded-xl text-xs">${pdPlanActive()?'Upgrade Plan':'View Membership Plans'}</button>
+                </div>
+              </div>
+            </div>`;
+          }
+          return `<div class="max-w-5xl mx-auto space-y-6 py-4">
+            <a href="#/p/${p.id}" class="text-xs text-brand-accent font-bold">← Back to property</a>
+            <h1 class="text-2xl font-display font-extrabold">Schedule Inspection Visit</h1>
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+              ${summary}
+              <form onsubmit="submitBooking(event, ${p.id})" class="glass-card p-6 rounded-2xl border space-y-4 text-xs">
+                ${pdVisitLimit()===Infinity?'':`<div class="bg-brand-500/10 text-brand-500 dark:text-brand-accent rounded-xl px-3 py-2 font-bold">Site visits left in your plan: ${pdVisitsLeft()} of ${pdVisitLimit()}</div>`}
+                <div><label class="block font-bold mb-1">Property</label><input value="${pdEsc(p.title)}" readonly class="w-full px-3 py-2 border rounded-xl bg-slate-100 dark:bg-navy-950"></div>
+                <div><label class="block font-bold mb-1">Full Name *</label><input id="bName" required value="${pdEsc(State.user || '')}" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div>
+                <div><label class="block font-bold mb-1">Mobile Number *</label><input id="bMobile" required pattern="[6-9][0-9]{9}" value="${pdEsc(String(State.userPhone||'').replace(/\D/g,'').slice(-10))}" class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div>
+                <div><label class="block font-bold mb-1">Preferred Visit Date *</label><input id="bDate" type="date" min="${pdToday()}" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"></div>
+                <div><label class="block font-bold mb-1">Time Slot *</label><select id="bTime" required class="w-full px-3 py-2 border rounded-xl dark:bg-navy-950"><option value="">Select Time Slot</option><option>10:00 AM</option><option>12:00 PM</option><option>03:00 PM</option><option>05:00 PM</option></select></div>
+                <button type="submit" class="w-full py-3 bg-brand-accent text-white font-extrabold rounded-xl hover:bg-brand-accentHover">Confirm Visit Booking</button>
+              </form>
+            </div>
+          </div>`;
+        };
+        window.addEventListener('hashchange', () => renderRoute());
+    </script>
+    <script src="assets/backend.js"></script>
+</body>
+</html>
