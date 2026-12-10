@@ -56,7 +56,7 @@ propdirect/
 2. Project folder ko `C:\xampp\htdocs\propdirect` me rakho.
 3. `http://localhost/phpmyadmin` me database `propdirect` banao.
 4. `database/schema.sql` aur phir `database/seed.sql` import karo.
-5. `api/config.sample.php` ko copy karke `api/config.php` naam do:
+5. `api/config.php` me DB values check karo:
    ```php
    return [
        'db_host'  => '127.0.0.1',
