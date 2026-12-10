@@ -1,34 +1,117 @@
-# PropDirect – XAMPP setup (PHP + MySQL)
+# PropDirect – Direct Owner Property Portal
 
-## 1. Files kahan rakhein
-Poora `propdirect` folder copy karein: `C:\xampp\htdocs\propdirect\`
-Website: http://localhost/propdirect/
+PropDirect ek full-stack property portal hai jahan buyers/tenants verified owners se seedha (0% brokerage) connect kar sakte hain. Owners free me property post kar sakte hain, aur users membership plan lekar owner contacts unlock aur site visits schedule kar sakte hain.
 
-## 2. Database (tables + data)
-1. XAMPP Control Panel mein **Apache** aur **MySQL** Start karein.
-2. http://localhost/phpmyadmin kholein -> upar **Import** tab.
-3. Pehle `database/schema.sql` import karein (ye `propdirect` DB aur 11 tables banata hai; purani same-name tables DROP ho jati hain).
-4. Phir `database/seed.sql` import karein (data insert hota hai).
+**Live demo:** http://propdirect-ummehani.ct.ws
 
-Seed mein: 2 users, 3 plans, 12 properties, 6 projects, 2 saved properties, 1 appointment.
+## Features
 
-## 3. Login
-| Role  | Email                   | Password  |
-|-------|-------------------------|-----------|
-| Admin | admin@propdirect.test   | Admin@123 |
-| User  | aarav.mehta@demo.com    | Demo@123  |
+- Buy / Rent / Commercial property listings with search, city and type filters
+- User registration, login, logout (session based)
+- Save (favourite) properties
+- Post Free Property (owner listing; admin approval)
+- Membership plans (Basic, Premium, Elite) with demo checkout (18% GST)
+- Owner contact unlock (plan quota based)
+- Book / Schedule Site Visit (unlocked only after a plan is purchased)
+- New Projects listing with enquiry form
+- EMI Calculator
+- Newsletter subscribe
+- Admin Portal: manage properties (approve / edit / delete), appointments, plans
+- Responsive UI, light / dark theme
 
-Deploy karne se pehle admin ka password zaroor badlein.
+## Tech Stack
 
-## 4. DB settings
-`api/config.php` – XAMPP default (root, khali password). Alag ho to yahin badlein.
+| Layer | Technology |
+|-------|-----------|
+| Frontend | HTML, CSS, JavaScript (single page `index.html` + `assets/backend.js`) |
+| Backend | PHP 8+ (PDO), JSON REST-style API (`api/index.php?r=<action>`) |
+| Database | MySQL / MariaDB |
+| Hosting | InfinityFree (live), XAMPP (local) |
 
-## 5. Kya-kya backend se chalta hai
-Register/Login (password hash + session), properties list, post property, save/favorite, site-visit booking
-(pass ke visit limit ke saath), owner contact unlock (pass ke contact limit ke saath), membership checkout
-(demo gateway, GST 18%, payment + subscription save), project enquiries, email alerts, admin panel
-(listing status/edit/delete, appointment status, plan price, revenue).
+## Project Structure
 
-## 6. Note
-- Payment abhi simulated hai; real gateway (Razorpay etc.) `a_checkout()` mein verify karke lagana hoga.
-- Card ka poora number kabhi store nahi hota (sirf last 4 digits).
+```
+propdirect/
+├── index.html            # UI (all pages / modals)
+├── assets/
+│   └── backend.js        # Frontend <-> API layer
+├── api/
+│   ├── index.php         # API router + all actions
+│   ├── config.php        # DB settings (NOT in Git)
+│   └── config.sample.php # Sample config
+├── database/
+│   ├── schema.sql        # Tables
+│   └── seed.sql          # Demo data
+├── README.md
+└── TESTING.md
+```
+
+## Database Tables
+
+`users`, `properties`, `saved_properties`, `plans`, `subscriptions`, `payments`, `contact_unlocks`, `appointments`, `projects`, `project_enquiries`, `subscribers`
+
+## Local Setup (XAMPP)
+
+1. XAMPP me **Apache** aur **MySQL** start karo.
+2. Project folder ko `C:\xampp\htdocs\propdirect` me rakho.
+3. `http://localhost/phpmyadmin` me database `propdirect` banao.
+4. `database/schema.sql` aur phir `database/seed.sql` import karo.
+5. `api/config.sample.php` ko copy karke `api/config.php` naam do:
+   ```php
+   return [
+       'db_host'  => '127.0.0.1',
+       'db_port'  => 3306,
+       'db_name'  => 'propdirect',
+       'db_user'  => 'root',
+       'db_pass'  => '',
+       'gst_rate' => 0.18,
+   ];
+   ```
+6. Browser me `http://localhost/propdirect` kholo.
+
+## Deployment (InfinityFree)
+
+1. InfinityFree me hosting account banao, **MySQL Databases** me database create karo.
+2. phpMyAdmin me us database me SQL file import karo.
+3. `api/config.php` me InfinityFree ki values daalo (host `sqlXXX.infinityfree.com`, DB name, user `if0_xxxxxxx`, password).
+4. File Manager se `index.html`, `assets/`, `api/` ko `htdocs/` me upload karo.
+5. Site aur `api/index.php?r=bootstrap` kholke check karo (`"ok":true` aana chahiye).
+
+## API Reference
+
+Base: `api/index.php?r=<action>`
+Saari POST requests me header `X-Requested-With: PropDirect` zaruri hai (CSRF protection).
+
+| Action | Method | Kaam |
+|--------|--------|------|
+| `bootstrap` | GET | Properties, plans, projects, current user aur subscription |
+| `register` | POST | Naya user banana |
+| `login` | POST | Login |
+| `logout` | POST | Logout |
+| `save_toggle` | POST | Property save / unsave |
+| `property_create` | POST | Nayi property post karna |
+| `unlock_contact` | POST | Owner contact unlock |
+| `appointment_create` | POST | Site visit book karna |
+| `appointment_update` | POST | Site visit update / cancel |
+| `checkout` | POST | Plan kharidna (payment record + subscription) |
+| `project_enquiry` | POST | Project enquiry bhejna |
+| `subscribe` | POST | Newsletter subscribe |
+| `admin_data` | GET | Admin dashboard data |
+| `property_status` | POST | Admin: property approve / reject |
+| `property_update` | POST | Admin: property edit |
+| `property_delete` | POST | Admin: property delete |
+| `appointment_status` | POST | Admin: visit status badalna |
+| `plan_update` | POST | Admin: plan edit |
+
+Response format: `{"ok": true, ...}` ya `{"ok": false, "error": "message"}`
+
+## Security Notes
+
+- PDO prepared statements (SQL injection se bachav)
+- Input sanitisation (`strip_tags`) aur HttpOnly session cookie
+- Custom header check se CSRF protection
+- DB credentials `config.php` me, jo `.gitignore` me hai
+
+## Author
+
+Ummehani – PropDirect Project
